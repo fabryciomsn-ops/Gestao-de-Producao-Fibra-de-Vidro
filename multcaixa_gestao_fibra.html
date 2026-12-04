@@ -471,25 +471,43 @@ select:focus,input:focus{outline:none;border-color:var(--acc)}
   /* Cabeçalho do relatório */
   .pr-header{
     display:flex;align-items:center;justify-content:space-between;
-    padding-bottom:10pt;border-bottom:2pt solid #3b5bdb;margin-bottom:14pt
+    padding-bottom:10pt;border-bottom:2.5pt solid #c9971f;margin-bottom:14pt
   }
   .pr-logo-area{display:flex;align-items:center;gap:10pt}
   .pr-logo-img{height:36pt;width:auto}
   .pr-logo-text strong{
-    display:block;font-size:16pt;font-weight:900;color:#1e3a8a;
+    display:block;font-size:16pt;font-weight:900;color:#0b2350;
     font-family:'Segoe UI',Arial,sans-serif;letter-spacing:1px
   }
   .pr-logo-text span{font-size:9pt;color:#4a6080;letter-spacing:.5px}
   .pr-header-right{text-align:right}
-  .pr-header-right .pr-rpt-title{font-size:14pt;font-weight:700;color:#1e3a8a}
+  .pr-header-right .pr-rpt-title{font-size:14pt;font-weight:700;color:#0b2350}
   .pr-header-right .pr-rpt-period{font-size:9pt;color:#4a6080;margin-top:2pt}
   .pr-header-right .pr-rpt-date{font-size:8pt;color:#8090a8;margin-top:2pt}
 
   /* Seções */
-  .pr-section{margin-bottom:16pt;page-break-inside:avoid}
+  .pr-section{margin-bottom:16pt;page-break-inside:auto}
+  .pr-section-title,.pr-op-title{page-break-after:avoid;break-after:avoid}
+  .pr-kpis,.pr-kpi,.pr-alert,.pr-hbar-row,.pr-table tr{page-break-inside:avoid;break-inside:avoid}
+  .pr-table thead{display:table-header-group}
+  .pr-op-title{font-size:12pt;font-weight:800;color:#0b2350;border-left:4pt solid #c9971f;padding:3pt 0 3pt 8pt;margin:16pt 0 8pt;background:#faf4e4}
+  .pr-op-title span{display:block;font-size:8pt;font-weight:400;color:#6b7a90;margin-top:1pt}
+  .pr-note{font-size:8pt;color:#6b7a90;margin:-4pt 0 6pt}
+  .pr-kpi-val{white-space:nowrap}
+  .pr-kpis-4 .pr-kpi-val{font-size:14.5pt}
+  .pr-kpis-5 .pr-kpi-val{font-size:13pt}
+  .pr-op-block{break-inside:avoid;page-break-inside:avoid}
+  .pr-op-block .pr-kpis{display:inline-grid;grid-template-columns:repeat(3,1fr);width:calc(50% - 4pt);vertical-align:top;margin-top:0 !important;margin-bottom:8pt;gap:5pt}
+  .pr-op-block .pr-kpis + .pr-kpis{margin-left:6pt}
+  .pr-op-block .pr-kpi{padding:5pt 7pt}
+  .pr-op-block .pr-kpi-val{font-size:12pt}
+  .pr-op-block .pr-kpi-sub{font-size:7pt}
+  .pr-op-block .pr-alert{padding:3pt 8pt;font-size:8pt}
+  .pr-op-block .pr-table td{padding:2.5pt 7pt}
+  .pr-footer{break-before:avoid;page-break-before:avoid;margin-top:6pt !important}
   .pr-section-title{
     font-size:10pt;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;
-    color:#3b5bdb;border-bottom:1pt solid #dce3f0;padding-bottom:4pt;margin-bottom:8pt
+    color:#0b2350;border-bottom:1.5pt solid #c9971f;padding-bottom:4pt;margin-bottom:8pt
   }
   .pr-section-subtitle{
     font-size:8pt;color:#8090a8;margin-bottom:6pt;margin-top:-4pt
@@ -503,7 +521,7 @@ select:focus,input:focus{outline:none;border-color:var(--acc)}
   .pr-kpis-2{grid-template-columns:repeat(2,1fr)}
   .pr-kpi{
     border:1pt solid #dce3f0;border-radius:5pt;padding:8pt 10pt;
-    background:#f8faff;position:relative;overflow:hidden
+    background:#fbfaf6;position:relative;overflow:hidden
   }
   .pr-kpi-accent{
     position:absolute;left:0;top:0;bottom:0;width:3pt;border-radius:5pt 0 0 5pt
@@ -518,12 +536,12 @@ select:focus,input:focus{outline:none;border-color:var(--acc)}
   .pr-pill-green{background:#dcfce7;color:#166534}
   .pr-pill-red{background:#fee2e2;color:#991b1b}
   .pr-pill-yellow{background:#fef9c3;color:#854d0e}
-  .pr-pill-blue{background:#dbeafe;color:#1d4ed8}
+  .pr-pill-blue{background:#f3e7c4;color:#0b2350}
 
   /* Tabelas impressão */
   .pr-table{width:100%;border-collapse:collapse;font-size:9pt;margin-bottom:10pt}
   .pr-table th{
-    background:#1e3a8a;color:#fff;padding:5pt 7pt;text-align:left;
+    background:#0b2350;color:#fff;padding:5pt 7pt;text-align:left;
     font-size:8pt;font-weight:700;letter-spacing:.5px;text-transform:uppercase
   }
   .pr-table th.r{text-align:right}
@@ -901,9 +919,16 @@ select:focus,input:focus{outline:none;border-color:var(--acc)}
 <!-- ═══ PESAGENS ═══ -->
 <div id="page-pesagens" class="page">
   <div class="krow" id="pes-kpis"></div>
+  <div class="card">
+    <div class="ch"><span class="ct">Sobrepeso por Produto — Custo no Período</span><span class="cs" id="sp-info"></span></div>
+    <div class="tw auto sticky1"><table id="tbl-sobrepeso"><thead><tr>
+      <th>Produto</th><th class="r">Padrão (kg)</th><th class="r">Real médio (kg)</th><th class="r">Var. %</th>
+      <th class="r">Unidades</th><th class="r">Excesso (kg)</th><th class="r">Custo (R$)</th><th>Participação</th>
+      <th class="r">Meses &gt;5%</th><th>Diagnóstico</th></tr></thead><tbody></tbody></table></div>
+  </div>
   <div class="g2">
     <div class="card">
-      <div class="ch"><span class="ct">Pesos Padrão vs Peso Real</span><span class="cs">Var. ≤3%: OK · ≤5%: Atenção · &gt;5%: Fora</span></div>
+      <div class="ch"><span class="ct">Pesos Padrão vs Peso Real</span><span class="cs">Var. ≤3%: OK · ≤5%: Atenção · &gt;5%: Fora<span id="pes-ref-lbl"></span></span></div>
       <div class="tw auto"><table id="tbl-pesos">
         <thead><tr>
           <th>Produto</th><th class="r">Padrão (kg)</th><th class="r">Real (kg)</th>
@@ -1209,7 +1234,7 @@ function _pascoa(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e
 const _FER={};
 function feriados(y){
   if(_FER[y])return _FER[y];
-  const s=new Set(['01-01','04-21','05-01','09-07','10-12','11-02','11-15','11-20','12-25'].map(x=>`${y}-${x}`));
+  const s=new Set(['01-01','04-21','05-01','06-24','07-02','09-07','10-12','11-02','11-15','11-20','12-25'].map(x=>`${y}-${x}`)); // nacionais + Bahia
   const p=_pascoa(y),off=n=>{const d=new Date(p);d.setDate(d.getDate()+n);return _iso(d);};
   [-48,-47,-2,60].forEach(n=>s.add(off(n)));   // carnaval (seg/ter), sexta santa, corpus christi
   return _FER[y]=s;
@@ -1250,7 +1275,7 @@ function renderProjecao(){
   document.getElementById('proj-tit').textContent=(fim?'Fechamento do Mês — ':'Projeção de Fechamento — ')+MFULL[P.m];
   document.getElementById('proj-info').textContent=fim
     ?`${P.n} dias trabalhados · mês encerrado`
-    :`${P.n} dias trabalhados · faltam ${P.r} dia${P.r!==1?'s':''} úte${P.r!==1?'is':'il'} (seg–sex, sem feriados) · ritmo atual ${f(P.kgd,0)} kg/dia`;
+    :`${P.n} dias trabalhados · faltam ${P.r} dia${P.r!==1?'s':''} úte${P.r!==1?'is':'il'} (seg–sex, sem feriados nacionais e da Bahia) · ritmo atual ${f(P.kgd,0)} kg/dia`;
   const pctMeta=P.metaMes>0?P.pKg/P.metaMes:0;
   const corMeta=pctMeta>=1?'var(--grn)':pctMeta>=0.9?'var(--ylw)':'var(--red)';
   const tagMeta=pctMeta>=1?['pg','BATE A META']:pctMeta>=0.9?['py','PRÓXIMO']:['pr','ABAIXO'];
@@ -1284,6 +1309,54 @@ function renderProjecao(){
     plugins:{tooltip:{callbacks:{label:c=>c.raw==null?null:`${c.dataset.label}: ${f(c.raw,0)} kg`}}},
     scales:{y:{ticks:{callback:v=>f(v/1000,0)+' t'}}}}});
   return P;
+}
+
+// ════════════ SOBREPESO (peso real × padrão) ════════════
+const _norm2=n=>String(n).trim().toUpperCase().replace(/\s+/g,' ');
+function _code2n(c){const m=String(c).match(/^(cx|tp)(\d+)$/i);return m?(m[1].toLowerCase()==='cx'?'CAIXA ':'TAMPA ')+m[2]:_norm2(c);}
+const _SP_CACHE={};
+// por mês: kg padrão, kg real, excesso (real−padrão) e detalhe por produto — usa a tabela de pesos do próprio mês
+function sobrepesoMes(m){
+  if(_SP_CACHE[m]) return _SP_CACHE[m];
+  const mp={};(PROD_PESOS[m]||[]).forEach(p=>{mp[_norm2(p.produto)]={pad:p.peso_padrao||0,real:p.peso_real||0};});
+  const out={kgPad:0,kgReal:0,delta:0,prod:{}};
+  (PESAGENS_DIARIAS[m]||[]).forEach(d=>{
+    if(!(d.date>='2020'))return;
+    [d.cx||{},d.tp||{}].forEach(o=>Object.entries(o).forEach(([c,q])=>{
+      if(!q)return;const n=_code2n(c),p=mp[n];if(!p||!p.pad)return;
+      out.kgPad+=q*p.pad;out.kgReal+=q*p.real;
+      const x=out.prod[n]||(out.prod[n]={qtd:0,kgPad:0,kgReal:0});x.qtd+=q;x.kgPad+=q*p.pad;x.kgReal+=q*p.real;
+    }));
+  });
+  out.delta=out.kgReal-out.kgPad;
+  return _SP_CACHE[m]=out;
+}
+// análise por produto no período: custo do excesso, nº de meses medidos e diagnóstico
+function analiseSobrepeso(ms){
+  const P={};
+  ms.forEach(m=>{
+    const sp=sobrepesoMes(m);
+    Object.entries(sp.prod).forEach(([n,x])=>{const o=P[n]||(P[n]={nome:n,qtd:0,kgPad:0,kgReal:0,medidos:0,acima:0,meses:[]});o.qtd+=x.qtd;o.kgPad+=x.kgPad;o.kgReal+=x.kgReal;});
+    (PESAGENS_MENSAIS[m]||[]).forEach(p=>{
+      if(!(p.peso_padrao>0)||!(p.medicoes||[]).length)return;
+      const n=_norm2(p.produto),o=P[n]||(P[n]={nome:n,qtd:0,kgPad:0,kgReal:0,medidos:0,acima:0,meses:[]});
+      o.medidos++;if(p.var_pct>5)o.acima++;o.meses.push(p.var_pct);
+    });
+  });
+  const PR=PRECO_KG_DEFAULT;
+  const rows=Object.values(P).filter(o=>o.qtd>0).map(o=>{
+    const dk=o.kgReal-o.kgPad, pad=o.kgPad/o.qtd, real=o.kgReal/o.qtd, vp=pad>0?(real-pad)/pad*100:0;
+    let diag,cls;
+    if(Math.abs(vp)<=3){diag='Dentro do padrão';cls='g';}
+    else if(vp<0){diag='Abaixo do padrão (economia)';cls='g';}
+    else if(o.medidos>=3&&o.acima/o.medidos>=0.75){diag='Sistemático — revisar padrão ou processo';cls='r';}
+    else if(o.medidos<=1){diag='Poucas medições — confirmar';cls='y';}
+    else {diag='Pontual — acompanhar';cls='y';}
+    return {...o,dk,pad,real,vp,custo:dk*PR,diag,cls};
+  }).sort((a,b)=>b.custo-a.custo);
+  const totAcima=rows.filter(r=>r.custo>0).reduce((a,r)=>a+r.custo,0);
+  const totCusto=rows.reduce((a,r)=>a+r.custo,0);
+  return {rows,totCusto,totAcima,totDk:rows.reduce((a,r)=>a+r.dk,0)};
 }
 
 // período anterior de mesmo tamanho (para comparação dos KPIs)
@@ -1437,7 +1510,10 @@ function renderDashboard(){
     {l:'Total TP',v:f(totTp),s:`Últ. dia: ${f(last.total_tp)}`,c:'c1',d:kdd(totTp,A?.tp,true)},
     {l:'Eficiência Média',v:fp(avgEf),s:'Meta: 100%',c:avgEf>=0.85?'c2':'c3',pill:avgEf>=0.9?['pg','ÓTIMO']:avgEf>=0.75?['py','REGULAR']:['pr','BAIXO'],d:kd(avgEf,A?.ef,true,true)},
     {l:'% Resíduo',v:fp(avgRes),s:'Meta: ≤ 3%',c:avgRes<0.025?'c2':avgRes<=0.03?'c3':'c4',pill:avgRes<0.025?['pg','ÓTIMO']:avgRes<=0.03?['py','OK']:['pr','ALTO'],d:kd(avgRes,A?.res,false,true)},
-    {l:'Resíduo Total kg',v:f(totResKg,0),s:'Rebarba + Piso',c:'c4',d:kdd(totResKg,A?.rk,false)}
+    (()=>{const sp=_ordM(selMonths).reduce((a,m)=>a+sobrepesoMes(m).delta,0);
+      const spA=_pAnt?_ordM(_pAnt).reduce((a,m)=>a+sobrepesoMes(m).delta,0):null;
+      const perda=(totResKg+sp)*PRECO_KG_DEFAULT, perdaA=A?(A.rk+spA)*PRECO_KG_DEFAULT:null;
+      return {l:'Perda de Matéria-prima',v:'R$ '+f(perda/1000,1)+' mil',s:`resíduo ${f(totResKg,0)} kg + sobrepeso ${f(sp,0)} kg`,c:'c4',d:kdd(perda,perdaA,false)};})()
   ].map(k=>`<div class="kpi ${k.c}"><div class="kpi-lbl">${k.l}</div><div class="kpi-val">${k.v}</div><div class="kpi-sub">${k.s}</div>${k.pill?`<span class="kpill ${k.pill[0]}">${k.pill[1]}</span>`:''}${k.d||''}</div>`).join('');
 
   // Product table
@@ -1828,8 +1904,9 @@ function renderPesagens(){
   const ms=[...selMonths].sort((a,b)=>ALL_MONTHS.indexOf(a)-ALL_MONTHS.indexOf(b));
 
   // Pesos lookup
-  let pesosList=[];
-  for(const m of ms){ const p=getPesosForMonth(m); if(p.length>0){pesosList=p;break;} }
+  let pesosList=[], _pesRef=null;
+  // referência = mês MAIS RECENTE do período com tabela de pesos (igual aos cards)
+  for(const m of [...ms].reverse()){ const p=PROD_PESOS[m]||[]; if(p.length>0){pesosList=p;_pesRef=m;break;} }
   if(!pesosList.length) pesosList=Object.values(PROD_PESOS).find(v=>v&&v.length>0)||[];
   const pesosMap={};
   pesosList.forEach(p=>{
@@ -1846,11 +1923,17 @@ function renderPesagens(){
     'tp3000':'TAMPA 3000','tp5000':'TAMPA 5000','tp10000':'TAMPA 10000',
     'tp15000':'TAMPA 15000','tp20000':'TAMPA 20000'};
 
-  function gP(nome){ return pesosMap[nome.trim().toUpperCase().replace(/\s+/g,' ')]||{pad:0,real:0}; }
+  // pesos de cada mês (cada dia usa a tabela do seu próprio mês)
+  const _norm=n=>n.trim().toUpperCase().replace(/\s+/g,' ');
+  const pesosPorMes={};
+  ms.forEach(m=>{const l=(PROD_PESOS[m]||[]).length?PROD_PESOS[m]:pesosList;const mp={};
+    l.forEach(p=>{mp[_norm(p.produto)]={pad:p.peso_padrao,real:p.peso_real};});pesosPorMes[m]=mp;});
+  function gP(nome,m){ const mp=(m&&pesosPorMes[m])||pesosMap; return mp[_norm(nome)]||{pad:0,real:0}; }
+  const _lr=document.getElementById('pes-ref-lbl'); if(_lr) _lr.textContent=_pesRef?` · referência: ${MFULL[_pesRef]}`:'';
 
   // Collect days
   const selDias=[];
-  ms.forEach(m=>{ (PESAGENS_DIARIAS[m]||[]).forEach(d=>{ if(d.date>='2020-01-01') selDias.push({...d}); }); });
+  ms.forEach(m=>{ (PESAGENS_DIARIAS[m]||[]).forEach(d=>{ if(d.date>='2020-01-01') selDias.push({...d,_m:m}); }); });
   selDias.sort((a,b)=>a.date.localeCompare(b.date));
 
   if(!selDias.length){
@@ -1872,14 +1955,14 @@ function renderPesagens(){
     const varByProd={};
     Object.entries(d.cx||{}).forEach(([code,qty])=>{
       if(!qty) return;
-      const nome=CX2N[code]||code; const p=gP(nome);
+      const nome=CX2N[code]||code; const p=gP(nome,d._m);
       cx_u+=qty; kg_pad+=qty*p.pad; kg_real+=qty*p.real;
       const dk=qty*(p.real-p.pad);
       if(Math.abs(dk)>0.001) varByProd[nome]={dk,pct:p.pad>0?(p.real-p.pad)/p.pad:0};
     });
     Object.entries(d.tp||{}).forEach(([code,qty])=>{
       if(!qty) return;
-      const nome=TP2N[code]||code; const p=gP(nome);
+      const nome=TP2N[code]||code; const p=gP(nome,d._m);
       tp_u+=qty; kg_pad+=qty*p.pad; kg_real+=qty*p.real;
       const dk=qty*(p.real-p.pad);
       if(Math.abs(dk)>0.001) varByProd[nome]={dk,pct:p.pad>0?(p.real-p.pad)/p.pad:0};
@@ -1894,7 +1977,8 @@ function renderPesagens(){
     return {date:d.date,cx_u,tp_u,kg_pad,kg_real,delta_kg,efeito_rs,bigV,varByProd};
   });
 
-  const totDelta=totKgReal-totKgPad;
+  const totDelta=dayMetrics.reduce((a,d)=>a+d.delta_kg,0);
+  totKgReal=totKgPad+totDelta; // kg real = produção + excesso das peças pesadas
   const totEfeito=-(totDelta*PRECO); // positivo=ganho, negativo=perda
   const efeitoColor=totEfeito>=0?'var(--grn)':'var(--red)';
   const efeitoLabel=totEfeito>=0?'Ganho':'Perda';
@@ -2011,6 +2095,22 @@ function renderPesagens(){
         ticks:{color:totEfeito>=0?'#00e5a0':'#ff4d6d',
                callback:v=>(v>=0?'+R$':'-R$')+f(Math.abs(v),0)}}
   }}});
+
+  // ── Análise de sobrepeso por produto ──
+  const _AS=analiseSobrepeso(ms);
+  document.getElementById('sp-info').textContent=`Líquido: ${f(_AS.totDk,0)} kg · R$ ${f(_AS.totCusto,0)} · só os acima do padrão: R$ ${f(_AS.totAcima,0)} · a R$${f(PRECO,2)}/kg`;
+  document.querySelector('#tbl-sobrepeso tbody').innerHTML=_AS.rows.map(r=>{
+    const share=_AS.totAcima>0&&r.custo>0?r.custo/_AS.totAcima:0;
+    const vc=Math.abs(r.vp)<=3?'var(--grn)':Math.abs(r.vp)<=5?'var(--ylw)':(r.vp>0?'var(--red)':'var(--grn)');
+    return `<tr><td class="b">${r.nome.replace('CAIXA ','CX ').replace('TAMPA ','TP ')}</td>
+      <td class="n dim">${f(r.pad,2)}</td><td class="n" style="color:${vc}">${f(r.real,2)}</td>
+      <td class="n" style="color:${vc};font-weight:700">${r.vp>0?'+':''}${f(r.vp,1)}%</td>
+      <td class="n">${f(r.qtd,0)}</td><td class="n" style="color:${r.dk>0?'var(--red)':'var(--grn)'}">${r.dk>0?'+':''}${f(r.dk,0)}</td>
+      <td class="n b" style="color:${r.custo>0?'var(--red)':'var(--grn)'}">${r.custo>0?'-':'+'}R$ ${f(Math.abs(r.custo),0)}</td>
+      <td style="min-width:120px">${r.custo>0?mib(share,1,'var(--red)',f(share*100,0)+'%'):''}</td>
+      <td class="n dim">${r.medidos?`${r.acima}/${r.medidos}`:'—'}</td>
+      <td><span class="pill ${r.cls}">${r.diag}</span></td></tr>`;
+  }).join('')+`<tr class="trow"><td>TOTAL</td><td></td><td></td><td></td><td class="n">${f(_AS.rows.reduce((a,r)=>a+r.qtd,0),0)}</td><td class="n">${_AS.totDk>0?'+':''}${f(_AS.totDk,0)}</td><td class="n">${_AS.totCusto>0?'-':'+'}R$ ${f(Math.abs(_AS.totCusto),0)}</td><td></td><td></td><td></td></tr>`;
 
   // ── Pesagens mensais por produto ──────────────────────────────────────────
   renderPesMensais(ms, PRECO);
@@ -2557,7 +2657,9 @@ function _statsMes(m){
     res.forEach(d=>{if(!opS[d.operador])opS[d.operador]={p:0,r:0,dates:new Set()};opS[d.operador].p+=d.producao_kg;opS[d.operador].r+=d.residuo_total;opS[d.operador].dates.add(d.date);});
     const _efMapCmp={}; [...ALL_MONTHS].forEach(mm=>{(EFIC_OP[mm]||[]).forEach(e=>{if(!_efMapCmp[e.operador])_efMapCmp[e.operador]=e.meta;});});
     const ops={};Object.entries(opS).forEach(([op,v])=>{const _meta=_efMapCmp[op]||1500; const _avg=v.p/v.dates.size; ops[op]={p:v.p,r:v.r,pct:v.p>0?v.r/v.p:0,days:v.dates.size,avg:_avg,ef:_avg>0?_avg/_meta:0,meta:_meta};});
-    return{m,days:days.length,totKg,totCx,totTp,avgEf,totVal,avgRes,totRK,bp,ops,avgDay:totKg/days.length};
+    const _sp=sobrepesoMes(m).delta;
+    return{m,days:days.length,totKg,totCx,totTp,avgEf,totVal,avgRes,totRK,bp,ops,avgDay:totKg/days.length,
+           sobre:_sp,perdaMP:(totRK+_sp)*PRECO_KG_DEFAULT/1000};
 }
 function _tabIndicadores(tc,stats){
   const metrics=[
@@ -2570,6 +2672,8 @@ function _tabIndicadores(tc,stats){
     {k:'totVal',l:'Valor R$mil',fmt:v=>f(v,1),up:true},
     {k:'avgRes',l:'% Resíduo',fmt:v=>fp(v),up:false},
     {k:'totRK',l:'Resíduo Total kg',fmt:v=>f(v,0),up:false},
+    {k:'sobre',l:'Sobrepeso kg',fmt:v=>f(v,0),up:false},
+    {k:'perdaMP',l:'Perda de MP R$mil',fmt:v=>f(v,1),up:false},
   ];
   tc.querySelector('thead').innerHTML=`<tr><th>Indicador</th>${stats.map(s=>`<th class="r" style="color:${MCOL[s.m]}">${ML(s.m)}</th>`).join('')}<th class="r">Δ Últ×Ant</th></tr>`;
   tc.querySelector('tbody').innerHTML=metrics.map(mt=>{
@@ -2709,22 +2813,22 @@ const _rf=(v,d=0)=>v==null?'—':Number(v).toLocaleString('pt-BR',{minimumFracti
 const _rfp=(v,d=1)=>(v*100).toFixed(d)+'%';
 const _rfd=(s)=>{ if(!s)return '—'; const [y,m,d]=s.split('-'); return `${d}/${m}/${y}`; };
 const _pill=(txt,cls)=>`<span class="pr-kpi-pill pr-pill-${cls}">${txt}</span>`;
-const _kpi=(lbl,val,sub,accent,pill='')=>`<div class="pr-kpi"><div class="pr-kpi-accent" style="background:${accent||'#3b5bdb'}"></div><div class="pr-kpi-lbl">${lbl}</div><div class="pr-kpi-val">${val}</div>${sub?`<div class="pr-kpi-sub">${sub}</div>`:''}${pill}</div>`;
+const _kpi=(lbl,val,sub,accent,pill='')=>`<div class="pr-kpi"><div class="pr-kpi-accent" style="background:${accent||'#0b2350'}"></div><div class="pr-kpi-lbl">${lbl}</div><div class="pr-kpi-val">${val}</div>${sub?`<div class="pr-kpi-sub">${sub}</div>`:''}${pill}</div>`;
 
 function _logoHtml(){
   const img=document.querySelector('.logo-img');
-  return img?`<img class="pr-logo-img" src="${img.src}" alt="MultCaixa">`:`<strong style="font-size:20pt;color:#1e3a8a">MultCaixa</strong>`;
+  return img?`<img class="pr-logo-img" src="${img.src}" alt="MultCaixa">`:`<strong style="font-size:20pt;color:#0b2350">MultCaixa</strong>`;
 }
 
 function _pageHeader(titulo,periodo,subtitulo){
   const now=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
-  return `<div class="pr-header"><div class="pr-logo-area">${_logoHtml()}<div class="pr-logo-text"><strong>MultCaixa</strong><span>GESTÃO DE PRODUÇÃO · FIBRA DE VIDRO</span></div></div><div class="pr-header-right"><div class="pr-rpt-title">${titulo}</div><div class="pr-rpt-period">${periodo}</div><div class="pr-rpt-date">Emitido em ${now}</div></div></div>${subtitulo?`<p style="font-size:9pt;color:#4a6080;margin-bottom:12pt;padding:6pt 10pt;background:#f0f4ff;border-radius:4pt;border-left:3pt solid #3b5bdb">${subtitulo}</p>`:''}`;
+  return `<div class="pr-header"><div class="pr-logo-area">${_logoHtml()}<div class="pr-logo-text"><strong>MultCaixa</strong><span>GESTÃO DE PRODUÇÃO · FIBRA DE VIDRO</span></div></div><div class="pr-header-right"><div class="pr-rpt-title">${titulo}</div><div class="pr-rpt-period">${periodo}</div><div class="pr-rpt-date">Emitido em ${now}</div></div></div>${subtitulo?`<p style="font-size:9pt;color:#4a6080;margin-bottom:12pt;padding:6pt 10pt;background:#faf4e4;border-radius:4pt;border-left:3pt solid #0b2350">${subtitulo}</p>`:''}`;
 }
 
 function _footer(pg){
   return `<div class="pr-footer">
     <span>MultCaixa · Gestão de Produção Fibra de Vidro</span>
-    <span style="color:#3b5bdb;font-weight:700;letter-spacing:0.5px">Eng° Fabrício Mendes</span>
+    <span style="color:#0b2350;font-weight:700;letter-spacing:0.5px">Eng° Fabrício Mendes</span>
     <span>Pág. ${pg||1}</span>
   </div>`;
 }
@@ -2739,6 +2843,18 @@ function _periodoLabel(meses){
   if(!meses.length) return '—';
   if(meses.length===1) return MFULL[meses[0]]||meses[0];
   return `${MFULL[meses[0]]||meses[0]} a ${MFULL[meses[meses.length-1]]||meses[meses.length-1]}`;
+}
+
+function _rptMensal(meses){return meses.length>2;}
+function _rptResMes(m){const r=getRes(new Set([m]));const p=r.reduce((a,d)=>a+d.producao_kg,0),t=r.reduce((a,d)=>a+d.residuo_total,0);return p>0?t/p:0;}
+function _rptLbl(k){return String(k).length===7?gLbl(k):_rfd(k);}
+function _rptLinhasOp(rows,meses){
+  const r=[...rows].sort((a,b)=>a.date.localeCompare(b.date));
+  if(!_rptMensal(meses)) return r;
+  const g={};
+  r.forEach(d=>{const k=d.date.slice(0,7);const o=g[k]||(g[k]={date:k,producao_kg:0,residuo_total:0,residuo_rebarba:0,residuo_piso:0});
+    o.producao_kg+=d.producao_kg;o.residuo_total+=d.residuo_total;o.residuo_rebarba+=d.residuo_rebarba;o.residuo_piso+=d.residuo_piso;});
+  return Object.values(g).map(o=>({...o,pct_residuo:o.producao_kg>0?o.residuo_total/o.producao_kg:0}));
 }
 
 function buildRptGeral(meses){
@@ -2770,20 +2886,30 @@ function buildRptGeral(meses){
   html+=`<div class="pr-section"><div class="pr-section-title">📊 Indicadores de Produção</div>
   <div class="pr-kpis pr-kpis-3">
     ${_kpi('Valor R$mil','R$ '+_rf(totVal,1),`${dias.length} dias produzidos`,'#d97706')}
-    ${_kpi('kg Transformados',_rf(totKg,0)+' kg',`Meta: ${_rf(meta,0)} kg`,'#7c3aed')}
-    ${_kpi('Média kg/dia',_rf(mediaKgDia,0)+' kg/dia',`${dias.length} dias`,'#0891b2')}
+    ${_kpi('kg Transformados',_rf(totKg,0)+' kg',`Meta: ${_rf(meta,0)} kg`,'#c9971f')}
+    ${_kpi('Média kg/dia',_rf(mediaKgDia,0)+' kg/dia',`${dias.length} dias`,'#2f6db5')}
   </div>
   <div class="pr-kpis pr-kpis-3" style="margin-top:8pt">
-    ${_kpi('CX Produzidas',_rf(totCx),'no período','#3b5bdb')}
-    ${_kpi('TP Produzidas',_rf(totTp),'no período','#0891b2')}
+    ${_kpi('CX Produzidas',_rf(totCx),'no período','#0b2350')}
+    ${_kpi('TP Produzidas',_rf(totTp),'no período','#2f6db5')}
     ${_kpi('Eficiência',_rfp(efic),`Meta: ${_rf(meta,0)} kg`,'#059669',_pill(efic>=0.9?'ÓTIMO':efic>=0.75?'OK':'BAIXO',efic>=0.9?'green':efic>=0.75?'yellow':'red'))}
   </div></div>`;
   html+=`<div class="pr-section"><div class="pr-section-title">♻️ Indicadores de Resíduo</div><div class="pr-kpis pr-kpis-4">
-    ${_kpi('Produção (kg)',_rf(tprod)+' kg','base cálculo','#3b5bdb')}
+    ${_kpi('Produção (kg)',_rf(tprod)+' kg','base cálculo','#0b2350')}
     ${_kpi('Rebarba',_rf(trb,0)+' kg',_rfp(trb/tr||0)+' do total','#dc2626')}
     ${_kpi('Piso',_rf(tp2,0)+' kg',_rfp(tp2/tr||0)+' do total','#ea580c')}
     ${_kpi('% Resíduo',_rfp(ar),`R$ ${_rf(tr*PRECO_KG_DEFAULT,2)}`,'#dc2626',_pill(ar<0.025?'ÓTIMO':ar<=0.03?'OK':'ALTO',ar<0.025?'green':ar<=0.03?'yellow':'red'))}
   </div></div>`;
+  const _PJr=(meses.includes(ALL_MONTHS[ALL_MONTHS.length-1])&&typeof projecaoMes==='function')?projecaoMes():null;
+  if(_PJr){
+    const _fim=_PJr.encerrado||_PJr.r===0, _pm=_PJr.metaMes>0?_PJr.pKg/_PJr.metaMes:0;
+    html+=`<div class="pr-section"><div class="pr-section-title">🎯 ${_fim?'Fechamento':'Projeção de Fechamento'} — ${MFULL[_PJr.m]}</div><div class="pr-kpis pr-kpis-4">
+      ${_kpi(_fim?'Produção no mês':'Produção projetada',_rf(_PJr.pKg,0)+' kg',_fim?`${_PJr.n} dias trabalhados`:`realizado ${_rf(_PJr.kg,0)} kg · faltam ${_PJr.r} dias úteis`,'#c9971f')}
+      ${_kpi('Meta do mês',_rf(_PJr.metaMes,0)+' kg',_rfp(_pm)+' da meta','#0b2350',_pill(_pm>=1?'BATE A META':_pm>=0.9?'PRÓXIMO':'ABAIXO',_pm>=1?'green':_pm>=0.9?'yellow':'red'))}
+      ${_kpi(_fim?'Valor no mês':'Valor projetado','R$ '+_rf(_PJr.pVal,1)+' mil',_fim?'':`realizado R$ ${_rf(_PJr.val,1)} mil`,'#2f6db5')}
+      ${_kpi('Ritmo p/ bater a meta',_fim?'—':_rf(_PJr.ritmoNec,0)+' kg/dia',_fim?'mês encerrado':`ritmo atual ${_rf(_PJr.kgd,0)} kg/dia`,'#7a8aa6')}
+    </div></div>`;
+  }
   html+=`<div class="pr-section"><div class="pr-section-title">🏭 Produção por Modelo</div>
   <table class="pr-table"><thead><tr>
     <th>Modelo</th><th class="r">CX</th><th class="r">TP</th>
@@ -2805,7 +2931,7 @@ function buildRptGeral(meses){
         <td><b>${p}</b></td>
         <td class="r">${_rf(cx)}</td><td class="r">${_rf(tp)}</td>
         <td class="r dim">${_rf(cxD,1)}</td><td class="r dim">${_rf(tpD,1)}</td>
-        <td><div class="pr-bar-wrap"><div class="pr-bar-track"><div class="pr-bar-fill" style="width:${bw}%;background:#3b5bdb"></div></div><span class="pr-bar-pct">${mixPct}%</span></div></td>
+        <td><div class="pr-bar-wrap"><div class="pr-bar-track"><div class="pr-bar-fill" style="width:${bw}%;background:#0b2350"></div></div><span class="pr-bar-pct">${mixPct}%</span></div></td>
         <td class="r dim">${_rf(kg)}</td>
       </tr>`;
     }).join('');
@@ -2822,7 +2948,7 @@ function buildRptGeral(meses){
   const maxP=Math.max(...opArr.map(([,v])=>v.prod))||1;
   // Meta por operador para cálculo de eficiência
   const _rptEfGeral={}; [...ALL_MONTHS].forEach(m=>{(EFIC_OP[m]||[]).forEach(e=>{if(!_rptEfGeral[e.operador])_rptEfGeral[e.operador]=e.meta;});});
-  html+=`<div class="pr-section pr-page-break"><div class="pr-section-title">👷 Desempenho por Operador</div><table class="pr-table"><thead><tr><th>Operador</th><th class="r">Produção (kg)</th><th class="r">Eficiência</th><th class="r">kg/dia</th><th class="r">Resíduo (kg)</th><th class="r">% Resíduo</th><th class="r">Dias</th></tr></thead><tbody>
+  html+=`<div class="pr-section"><div class="pr-section-title">👷 Desempenho por Operador</div><table class="pr-table"><thead><tr><th>Operador</th><th class="r">Produção (kg)</th><th class="r">Eficiência</th><th class="r">kg/dia</th><th class="r">Resíduo (kg)</th><th class="r">% Resíduo</th><th class="r">Dias</th></tr></thead><tbody>
   ${opArr.map(([op,v])=>{
     const pct=v.prod>0?v.res/v.prod:0;
     const cls=pct<0.025?'good':pct<=0.03?'warn':'bad';
@@ -2832,12 +2958,22 @@ function buildRptGeral(meses){
     return `<tr><td><b>${op}</b></td><td class="r">${_rf(v.prod,0)}</td><td class="r ${_efCl}"><b>${_rfp(_ef)}</b></td><td class="r dim">${_rf(v.prod/v.dias.size,0)}</td><td class="r">${_rf(v.res,1)}</td><td class="r ${cls}">${_rfp(pct)}</td><td class="r">${v.dias.size}</td></tr>`;
   }).join('')}
   </tbody></table></div>`;
+  if(_rptMensal(meses)){
+    const _rows=meses.map(m=>{const d=getDays(new Set([m]));if(!d.length)return null;
+      const kg=d.reduce((a,x)=>a+x.prod_kg,0),mt=d.reduce((a,x)=>a+(x.meta_kg||4500),0);
+      return {m,n:d.length,cx:d.reduce((a,x)=>a+x.total_cx,0),tp:d.reduce((a,x)=>a+x.total_tp,0),kg,mt,ef:mt>0?kg/mt:0,rp:_rptResMes(m),val:d.reduce((a,x)=>a+x.valor,0)};}).filter(Boolean);
+    html+=`<div class="pr-section"><div class="pr-section-title">📅 Produção Mensal</div><table class="pr-table"><thead><tr><th>Mês</th><th class="r">Dias</th><th class="r">CX</th><th class="r">TP</th><th class="r">kg Prod.</th><th class="r">Meta</th><th class="r">Eficiência</th><th class="r">% Resíduo</th><th class="r">Valor R$mil</th></tr></thead><tbody>
+    ${_rows.map(r=>`<tr><td><b>${MFULL[r.m]||r.m}</b></td><td class="r">${r.n}</td><td class="r">${_rf(r.cx)}</td><td class="r">${_rf(r.tp)}</td><td class="r"><b>${_rf(r.kg,0)}</b></td><td class="r dim">${_rf(r.mt,0)}</td><td class="r ${r.ef>=0.9?'good':r.ef>=0.75?'warn':'bad'}">${_rfp(r.ef)}</td><td class="r ${r.rp<0.025?'good':r.rp<=0.03?'warn':'bad'}">${_rfp(r.rp)}</td><td class="r">${_rf(r.val,1)}</td></tr>`).join('')}
+    <tr class="total"><td>TOTAL</td><td class="r">${dias.length}</td><td class="r">${_rf(totCx)}</td><td class="r">${_rf(totTp)}</td><td class="r">${_rf(totKg,0)}</td><td class="r">${_rf(meta,0)}</td><td class="r">${_rfp(efic)}</td><td class="r">${_rfp(ar)}</td><td class="r">${_rf(totVal,1)}</td></tr>
+    </tbody></table></div>`;
+  } else {
   html+=`<div class="pr-section"><div class="pr-section-title">📅 Produção Diária</div><table class="pr-table"><thead><tr><th>Data</th><th class="r">CX</th><th class="r">TP</th><th class="r">kg Prod.</th><th class="r">Meta</th><th class="r">Eficiência</th><th class="r">% Resíduo</th></tr></thead><tbody>
   ${dias.sort((a,b)=>a.date.localeCompare(b.date)).map(d=>{
     const ef=d.prod_kg/(d.meta_kg||4500);
     return `<tr><td>${_rfd(d.date)}</td><td class="r">${_rf(d.total_cx)}</td><td class="r">${_rf(d.total_tp)}</td><td class="r"><b>${_rf(d.prod_kg,0)}</b></td><td class="r dim">${_rf(d.meta_kg||4500)}</td><td class="r ${ef>=0.9?'good':ef>=0.75?'warn':'bad'}">${_rfp(ef)}</td><td class="r ${d.residuo_pct<0.025?'good':d.residuo_pct<=0.03?'warn':'bad'}">${_rfp(d.residuo_pct)}</td></tr>`;
   }).join('')}
   </tbody></table></div>`;
+  }
   html+=_footer();
   return html;
 }
@@ -2852,6 +2988,7 @@ function buildRptOperador(meses,opFiltro){
     (EFIC_OP[m]||[]).forEach(e=>{ if(!_rptMetaMap[e.operador]) _rptMetaMap[e.operador]=e.meta; });
   });
 
+  let _hdr=false;
   opList.forEach((op,oi)=>{
     const rows=res.filter(d=>d.operador===op);
     if(!rows.length) return;
@@ -2865,12 +3002,16 @@ function buildRptOperador(meses,opFiltro){
     const meta=_rptMetaMap[op]||1500;
     const ef=avgKg>0?avgKg/meta:0;
     const efCls=ef>=0.9?'green':ef>=0.75?'yellow':'red';
-    if(oi>0) html+=`<div class="pr-page-break"></div>`;
-    html+=_pageHeader(`Relatório de Operador — ${op}`,_periodoLabel(meses),`${diasOp.length} dias trabalhados · ${_rf(prod,0)} kg produzidos`);
+    if(opFiltro==='all'){
+      if(!_hdr){html+=_pageHeader('Relatório por Operador — Todos',_periodoLabel(meses),`${opList.length} operadores no período`);_hdr=true;}
+      html+=`<div class="pr-op-block"><div class="pr-op-title">👷 ${op}<span>${diasOp.length} dias trabalhados · ${_rf(prod,0)} kg produzidos</span></div>`;
+    } else {
+      html+=_pageHeader(`Relatório de Operador — ${op}`,_periodoLabel(meses),`${diasOp.length} dias trabalhados · ${_rf(prod,0)} kg produzidos`);
+    }
     html+=`<div class="pr-kpis pr-kpis-3">
       ${_kpi('Eficiência',_rfp(ef),`Meta: ${_rf(meta,0)} kg/dia`,'#059669',_pill(ef>=0.9?'ÓTIMO':ef>=0.75?'OK':'BAIXO',efCls))}
-      ${_kpi('Produção Total',_rf(prod,0)+' kg',`${_rf(avgKg,0)} kg/dia médio`,'#3b5bdb')}
-      ${_kpi('Dias Trabalhados',diasOp.length,'no período','#7c3aed')}
+      ${_kpi('Produção Total',_rf(prod,0)+' kg',`${_rf(avgKg,0)} kg/dia médio`,'#0b2350')}
+      ${_kpi('Dias Trabalhados',diasOp.length,'no período','#c9971f')}
     </div><div class="pr-kpis pr-kpis-3" style="margin-top:8pt">
       ${_kpi('% Resíduo',_rfp(ar),`${_rf(rTotal,1)} kg`,'#dc2626',_pill(ar<0.025?'ÓTIMO':ar<=0.03?'OK':'ALTO',ar<0.025?'green':ar<=0.03?'yellow':'red'))}
       ${_kpi('Rebarba',_rf(rBarba,1)+' kg',_rfp(rBarba/rTotal||0)+' do resíduo','#ea580c')}
@@ -2879,10 +3020,11 @@ function buildRptOperador(meses,opFiltro){
     if(ar>0.03) html+=`<div class="pr-alert pr-alert-red">⚠️ <strong>Atenção:</strong> % resíduo (${_rfp(ar)}) acima da meta de 3,0%.</div>`;
     else if(ar>0.025) html+=`<div class="pr-alert pr-alert-yellow">⚠️ % resíduo (${_rfp(ar)}) próximo da meta. Monitorar.</div>`;
     else html+=`<div class="pr-alert pr-alert-green">✅ % resíduo (${_rfp(ar)}) dentro da meta.</div>`;
-    html+=`<div class="pr-section"><div class="pr-section-title">📅 Histórico Diário</div><table class="pr-table"><thead><tr><th>Data</th><th class="r">Produção (kg)</th><th class="r">Resíduo Total</th><th class="r">Rebarba</th><th class="r">Piso</th><th class="r">% Resíduo</th></tr></thead><tbody>
-    ${rows.sort((a,b)=>a.date.localeCompare(b.date)).map(d=>`<tr><td>${_rfd(d.date)}</td><td class="r"><b>${_rf(d.producao_kg,0)}</b></td><td class="r">${_rf(d.residuo_total,1)}</td><td class="r dim">${_rf(d.residuo_rebarba,1)}</td><td class="r dim">${_rf(d.residuo_piso,1)}</td><td class="r ${d.pct_residuo<0.025?'good':d.pct_residuo<=0.03?'warn':'bad'}">${_rfp(d.pct_residuo)}</td></tr>`).join('')}
+    html+=`<div class="pr-section"><div class="pr-section-title">📅 Histórico ${_rptMensal(meses)?'Mensal':'Diário'}</div><table class="pr-table"><thead><tr><th>${_rptMensal(meses)?'Mês':'Data'}</th><th class="r">Produção (kg)</th><th class="r">Resíduo Total</th><th class="r">Rebarba</th><th class="r">Piso</th><th class="r">% Resíduo</th></tr></thead><tbody>
+    ${_rptLinhasOp(rows,meses).map(d=>`<tr><td>${_rptLbl(d.date)}</td><td class="r"><b>${_rf(d.producao_kg,0)}</b></td><td class="r">${_rf(d.residuo_total,1)}</td><td class="r dim">${_rf(d.residuo_rebarba,1)}</td><td class="r dim">${_rf(d.residuo_piso,1)}</td><td class="r ${d.pct_residuo<0.025?'good':d.pct_residuo<=0.03?'warn':'bad'}">${_rfp(d.pct_residuo)}</td></tr>`).join('')}
     <tr class="total"><td>TOTAL</td><td class="r">${_rf(prod,0)}</td><td class="r">${_rf(rTotal,1)}</td><td class="r">${_rf(rBarba,1)}</td><td class="r">${_rf(rPiso,1)}</td><td class="r">${_rfp(ar)}</td></tr>
     </tbody></table></div>`;
+    if(opFiltro==='all') html+='</div>';
   });
   html+=_footer();
   return html;
@@ -2914,10 +3056,10 @@ function buildRptComparativo(meses){
   const maxVal=Math.max(...stats.map(s=>s.totVal))||1;
   let html=_pageHeader('Relatório Comparativo Mensal',_periodoLabel(meses),`Análise evolutiva de ${meses.length} meses`);
   html+=`<div class="pr-kpis pr-kpis-5">
-    ${_kpi('Total kg',_rf(gTotKg,0)+' kg',`${meses.length} meses`,'#3b5bdb')}
+    ${_kpi('Total kg',_rf(gTotKg,0)+' kg',`${meses.length} meses`,'#0b2350')}
     ${_kpi('Valor Produzido','R$ '+_rf(gTotVal,1),`${meses.length} meses`,'#d97706')}
-    ${_kpi('Total CX+TP',_rf(gTotCx+gTotTp),'peças','#0891b2')}
-    ${_kpi('Eficiência Média',_rfp(gEfic),'vs meta','#7c3aed',_pill(gEfic>=0.9?'ÓTIMO':gEfic>=0.75?'OK':'BAIXO',gEfic>=0.9?'green':gEfic>=0.75?'yellow':'red'))}
+    ${_kpi('Total CX+TP',_rf(gTotCx+gTotTp),'peças','#2f6db5')}
+    ${_kpi('Eficiência Média',_rfp(gEfic),'vs meta','#c9971f',_pill(gEfic>=0.9?'ÓTIMO':gEfic>=0.75?'OK':'BAIXO',gEfic>=0.9?'green':gEfic>=0.75?'yellow':'red'))}
     ${_kpi('% Resíduo Médio',_rfp(gAr),`${_rf(gTotRes,0)} kg`,'#dc2626',_pill(gAr<0.025?'ÓTIMO':gAr<=0.03?'OK':'ALTO',gAr<0.025?'green':gAr<=0.03?'yellow':'red'))}
   </div>`;
   html+=`<div class="pr-section"><div class="pr-section-title">📊 Comparativo por Mês</div><table class="pr-table"><thead><tr><th>Mês</th><th class="r">Dias</th><th class="r">CX</th><th class="r">TP</th><th class="r">kg Prod.</th><th class="r">Valor Produzido</th><th class="r">Eficiência</th><th class="r">% Resíduo</th><th class="r">Valor Resíduo</th></tr></thead><tbody>
@@ -2925,7 +3067,7 @@ function buildRptComparativo(meses){
   <tr class="total"><td>TOTAL</td><td class="r">${stats.reduce((a,s)=>a+s.dias,0)}</td><td class="r">${_rf(gTotCx)}</td><td class="r">${_rf(gTotTp)}</td><td class="r">${_rf(gTotKg,0)}</td><td class="r">R$${_rf(gTotVal,1)}</td><td class="r">${_rfp(gEfic)}</td><td class="r">${_rfp(gAr)}</td><td class="r">R$${_rf(gTotRes*PRECO_KG_DEFAULT,0)}</td></tr>
   </tbody></table></div>`;
   html+=`<div class="pr-grid3"><div class="pr-section"><div class="pr-section-title">🏭 kg Produzidos por Mês</div><div class="pr-hbar-chart">
-  ${stats.map(s=>`<div class="pr-hbar-row"><div class="pr-hbar-lbl">${s.short}</div><div class="pr-hbar-track"><div class="pr-hbar-fill" style="width:${Math.round(s.totKg/maxKg*100)}%;background:#3b5bdb"></div></div><div class="pr-hbar-val">${_rf(s.totKg,0)}</div></div>`).join('')}
+  ${stats.map(s=>`<div class="pr-hbar-row"><div class="pr-hbar-lbl">${s.short}</div><div class="pr-hbar-track"><div class="pr-hbar-fill" style="width:${Math.round(s.totKg/maxKg*100)}%;background:#0b2350"></div></div><div class="pr-hbar-val">${_rf(s.totKg,0)}</div></div>`).join('')}
   </div></div><div class="pr-section"><div class="pr-section-title">💰 Valor Produzido por Mês</div><div class="pr-hbar-chart">
   ${stats.map(s=>`<div class="pr-hbar-row"><div class="pr-hbar-lbl">${s.short}</div><div class="pr-hbar-track"><div class="pr-hbar-fill" style="width:${Math.round(s.totVal/maxVal*100)}%;background:#d97706"></div></div><div class="pr-hbar-val">R$${_rf(s.totVal,1)}</div></div>`).join('')}
   </div></div><div class="pr-section"><div class="pr-section-title">♻️ % Resíduo por Mês</div><div class="pr-hbar-chart">
@@ -2974,9 +3116,9 @@ function buildRptPesagens(meses){
   // ── KPIs ─────────────────────────────────────────────────────────────────
   html+=`<div class="pr-section"><div class="pr-section-title">⚖️ Indicadores de Pesagem</div>
   <div class="pr-kpis pr-kpis-4">
-    ${_kpi('kg Padrão Total',_rf(totKgPad,0)+' kg','base do cálculo','#3b5bdb')}
-    ${_kpi('kg Real Total',_rf(totKgReal,0)+' kg',`Δ: ${totDelta>=0?'+':''}${_rf(totDelta,1)} kg`,'#0891b2')}
-    ${_kpi('Variação Real−Padrão',(totDelta>=0?'+':'')+_rf(totDelta,1)+' kg',`${(totKgPad>0?totDelta/totKgPad*100:0).toFixed(2)}%`,'#7c3aed')}
+    ${_kpi('kg Padrão Total',_rf(totKgPad,0)+' kg','base do cálculo','#0b2350')}
+    ${_kpi('kg Real Total',_rf(totKgReal,0)+' kg',`Δ: ${totDelta>=0?'+':''}${_rf(totDelta,1)} kg`,'#2f6db5')}
+    ${_kpi('Variação Real−Padrão',(totDelta>=0?'+':'')+_rf(totDelta,1)+' kg',`${(totKgPad>0?totDelta/totKgPad*100:0).toFixed(2)}%`,'#c9971f')}
     ${_kpi(efeitoLabel+' Financeiro',(totEfeito>=0?'+R$':'-R$')+_rf(Math.abs(totEfeito),2),`@ R$${PRECO_KG_DEFAULT}/kg`,'#059669',_pill(totEfeito>=0?'ABAIXO DO PADRÃO':'ACIMA DO PADRÃO',totEfeito>=0?'green':'red'))}
   </div>
   <div class="pr-kpis pr-kpis-4" style="margin-top:8pt">
@@ -2986,15 +3128,41 @@ function buildRptPesagens(meses){
     ${maiVar?_kpi('Maior Variação',maiVar.produto.replace('CAIXA','CX').replace('TAMPA','TP'),`${maiVar.var_pct>=0?'+':''}${maiVar.var_pct.toFixed(1)}%`,Math.abs(maiVar.var_pct)<=3?'#22c55e':Math.abs(maiVar.var_pct)<=5?'#eab308':'#ef4444',_pill(Math.abs(maiVar.var_pct)<=3?'OK':Math.abs(maiVar.var_pct)<=5?'ATENÇÃO':'FORA',Math.abs(maiVar.var_pct)<=3?'green':Math.abs(maiVar.var_pct)<=5?'yellow':'red')):''}
   </div></div>`;
 
+  // ── Análise de sobrepeso por produto ──
+  {
+    const AS=analiseSobrepeso(meses);
+    if(AS.rows.length){
+      html+=`<div class="pr-section"><div class="pr-section-title">💸 Sobrepeso por Produto — Custo no Período</div>
+      <div class="pr-note">Líquido ${_rf(AS.totDk,0)} kg · R$ ${_rf(AS.totCusto,0)} · só produtos acima do padrão: R$ ${_rf(AS.totAcima,0)} (a R$${PRECO_KG_DEFAULT}/kg). Peso real = média das pesagens de cada mês aplicada às unidades produzidas.</div>
+      <table class="pr-table" style="font-size:8pt"><thead><tr><th>Produto</th><th class="r">Padrão</th><th class="r">Real</th><th class="r">Var.</th><th class="r">Unid.</th><th class="r">Excesso kg</th><th class="r">Custo R$</th><th class="r">Meses &gt;5%</th><th>Diagnóstico</th></tr></thead><tbody>
+      ${AS.rows.map(r=>`<tr><td><b>${r.nome.replace('CAIXA ','CX ').replace('TAMPA ','TP ')}</b></td><td class="r dim">${_rf(r.pad,2)}</td><td class="r">${_rf(r.real,2)}</td><td class="r ${Math.abs(r.vp)<=3?'good':Math.abs(r.vp)<=5?'warn':(r.vp>0?'bad':'good')}">${r.vp>0?'+':''}${r.vp.toFixed(1)}%</td><td class="r">${_rf(r.qtd,0)}</td><td class="r ${r.dk>0?'bad':'good'}">${r.dk>0?'+':''}${_rf(r.dk,0)}</td><td class="r ${r.custo>0?'bad':'good'}"><b>${r.custo>0?'-':'+'}R$${_rf(Math.abs(r.custo),0)}</b></td><td class="r dim">${r.medidos?r.acima+'/'+r.medidos:'—'}</td><td>${_pill(r.diag,r.cls==='g'?'green':r.cls==='y'?'yellow':'red')}</td></tr>`).join('')}
+      <tr class="total"><td>TOTAL</td><td></td><td></td><td></td><td class="r">${_rf(AS.rows.reduce((a,r)=>a+r.qtd,0),0)}</td><td class="r">${_rf(AS.totDk,0)}</td><td class="r">${AS.totCusto>0?'-':'+'}R$${_rf(Math.abs(AS.totCusto),0)}</td><td></td><td></td></tr>
+      </tbody></table></div>`;
+    }
+  }
   // ── Tabela de pesos por mês — com medições como colunas ──────────────────
-  meses.forEach((m,mi)=>{
+  const _mesesPes=_rptMensal(meses)?[...meses].reverse().filter(m=>(PESAGENS_MENSAIS[m]||[]).length).slice(0,1):meses;
+  if(_rptMensal(meses)){
+    const _mm=meses.filter(m=>(PESAGENS_MENSAIS[m]||[]).some(p=>(p.medicoes||[]).length));
+    const _prods=[...new Set(_mm.flatMap(m=>(PESAGENS_MENSAIS[m]||[]).filter(p=>p.peso_padrao>0).map(p=>p.produto)))];
+    if(_mm.length&&_prods.length){
+      const _cel=v=>{if(v==null)return '<td class="r dim">—</td>';const a=Math.abs(v);return `<td class="r ${a<=3?'good':a<=5?'warn':'bad'}">${v>0?'+':''}${v.toFixed(0)}%</td>`;};
+      html+=`<div class="pr-section"><div class="pr-section-title">📊 Variação do Peso Real × Padrão — Produto por Mês</div>
+      <div class="pr-note">Só meses com pesagem registrada. Verde ≤3% · amarelo ≤5% · vermelho &gt;5%.</div>
+      <table class="pr-table" style="font-size:8pt"><thead><tr><th>Produto</th><th class="r">Padrão</th>${_mm.map(m=>`<th class="r">${MSHORT[m]}</th>`).join('')}</tr></thead><tbody>
+      ${_prods.map(pr=>{const pad=(_mm.map(m=>(PESAGENS_MENSAIS[m]||[]).find(p=>p.produto===pr)).find(Boolean)||{}).peso_padrao;
+        return `<tr><td><b>${pr.replace('CAIXA ','CX ').replace('TAMPA ','TP ')}</b></td><td class="r dim">${_rf(pad,1)}</td>${_mm.map(m=>{const p=(PESAGENS_MENSAIS[m]||[]).find(x=>x.produto===pr);return _cel(p&&(p.medicoes||[]).length?p.var_pct:null);}).join('')}</tr>`;}).join('')}
+      </tbody></table></div>`;
+    }
+  }
+  _mesesPes.forEach((m,mi)=>{
     const pList=PESAGENS_MENSAIS[m]||[];
     if(!pList.length) return;
     // Alertas
     const fora=pList.filter(p=>Math.abs(p.var_pct)>5);
     const atenc=pList.filter(p=>Math.abs(p.var_pct)>3&&Math.abs(p.var_pct)<=5);
-    html+=`<div class="pr-section${mi>0?' pr-page-break':''}">
-      <div class="pr-section-title">📋 ${MFULL[m]||m} — Pesos por Produto</div>`;
+    html+=`<div class="pr-section">
+      <div class="pr-section-title">📋 ${MFULL[m]||m} — Pesos por Produto${_rptMensal(meses)?' (mês mais recente)':''}</div>`;
     if(fora.length) html+=`<div class="pr-alert pr-alert-red">⚠️ <strong>${fora.length} produto(s) FORA (&gt;5%):</strong> ${fora.map(p=>p.produto).join(', ')}</div>`;
     if(atenc.length) html+=`<div class="pr-alert pr-alert-yellow">⚠️ <strong>${atenc.length} produto(s) em ATENÇÃO (3–5%):</strong> ${atenc.map(p=>p.produto).join(', ')}</div>`;
 
@@ -3007,7 +3175,7 @@ function buildRptPesagens(meses){
     const thFixed=`<th style="min-width:55pt;max-width:70pt;font-size:7.5pt">Produto</th><th class="r" style="font-size:7pt;padding:4pt 3pt;white-space:nowrap">Pad.<br>(kg)</th><th class="r" style="font-size:7pt;padding:4pt 3pt;white-space:nowrap">Real<br>(kg)</th><th class="r" style="font-size:7pt;padding:4pt 3pt">Δkg</th><th class="r" style="font-size:7pt;padding:4pt 3pt">Δ%</th><th style="font-size:7pt;padding:4pt 3pt">St.</th>`;
     const _sd=d=>{const p=d.split('/');return p.length>=2?p[0]+'/'+p[1]:d;};
     const thDatas=datas.length>0
-      ? `<th colspan="${datas.length}" style="text-align:center;color:#3b5bdb;border-bottom:1pt solid #3b5bdb;font-size:7pt">Pesagens (kg)</th>` : '';
+      ? `<th colspan="${datas.length}" style="text-align:center;color:#0b2350;border-bottom:1pt solid #0b2350;font-size:7pt">Pesagens (kg)</th>` : '';
     const thDatas2=datas.map(d=>`<th class="rot">${_sd(d)}</th>`).join('');
 
     html+=`<div style="overflow-x:auto;width:100%"><table class="pr-table" style="table-layout:auto"><thead>
@@ -3060,17 +3228,24 @@ function buildRptPesagens(meses){
     });
   });
   todasDias.sort((a,b)=>a.date.localeCompare(b.date));
+  let _sint=todasDias;
+  if(_rptMensal(meses)){
+    const g={};
+    todasDias.forEach(d=>{const k=d.date.slice(0,7);const o=g[k]||(g[k]={date:k,cx_u:0,tp_u:0,kg_pad:0,kg_real:0,delta:0,efeito:0});
+      ['cx_u','tp_u','kg_pad','kg_real','delta','efeito'].forEach(c=>o[c]+=d[c]);});
+    _sint=Object.values(g).sort((a,b)=>a.date.localeCompare(b.date)).map(o=>({...o,varPct:o.kg_pad>0?o.delta/o.kg_pad*100:0}));
+  }
 
   if(todasDias.length>0){
-    html+=`<div class="pr-section pr-page-break">
-      <div class="pr-section-title">📅 Síntese de Pesagens Diárias</div>
+    html+=`<div class="pr-section">
+      <div class="pr-section-title">📅 Síntese de Pesagens ${_rptMensal(meses)?'Mensais':'Diárias'}</div>
       <table class="pr-table"><thead><tr>
-        <th>Data</th>
+        <th>${_rptMensal(meses)?'Mês':'Data'}</th>
         <th class="r">CX Pesadas</th><th class="r">TP Pesadas</th>
         <th class="r">kg Padrão</th><th class="r">kg Real</th>
         <th class="r">Δ kg</th><th class="r">Var %</th><th class="r">Efeito R$</th>
       </tr></thead><tbody>
-      ${todasDias.map(d=>{
+      ${_sint.map(d=>{
         const dkStr=d.delta===0?'—':(d.delta>0?'+':'')+_rf(d.delta,1);
         const dkCl=d.delta>0?'bad':d.delta<0?'good':'';
         const vpStr=d.varPct===0?'—':(d.varPct>0?'+':'')+d.varPct.toFixed(1)+'%';
@@ -3078,7 +3253,7 @@ function buildRptPesagens(meses){
         const efStr=d.efeito===0?'—':(d.efeito>0?'+R$':'-R$')+_rf(Math.abs(d.efeito),2);
         const efCl=d.efeito>0?'good':d.efeito<0?'bad':'';
         return `<tr>
-          <td>${_rfd(d.date)}</td>
+          <td>${_rptLbl(d.date)}</td>
           <td class="r">${d.cx_u>0?_rf(d.cx_u,0):'—'}</td>
           <td class="r">${d.tp_u>0?_rf(d.tp_u,0):'—'}</td>
           <td class="r">${_rf(d.kg_pad,0)}</td>
@@ -3117,7 +3292,7 @@ function buildRptResiduo(meses){
   // KPIs
   html+=`<div class="pr-section"><div class="pr-section-title">♻️ Indicadores Gerais de Resíduo</div>
   <div class="pr-kpis pr-kpis-4">
-    ${_kpi('Produção Total',_rf(tprod,0)+' kg','base do cálculo','#3b5bdb')}
+    ${_kpi('Produção Total',_rf(tprod,0)+' kg','base do cálculo','#0b2350')}
     ${_kpi('Resíduo Total',_rf(tr,1)+' kg',`${_rfp(tr/tprod||0)} da produção`,'#dc2626')}
     ${_kpi('% Resíduo Médio',_rfp(ar),'meta: 3,0%','#dc2626',_pill(ar<0.025?'ÓTIMO':ar<=0.03?'OK':'ALTO',ar<0.025?'green':ar<=0.03?'yellow':'red'))}
     ${_kpi('Valor do Resíduo','R$ '+_rf(valorRes,2),`@ R$${PRECO_KG_DEFAULT}/kg`,'#991b1b')}
@@ -3167,21 +3342,21 @@ function buildRptResiduo(meses){
 
   // Histórico diário
   // Agrupar por data
-  const byDate={};
-  res.forEach(d=>{
-    if(!byDate[d.date])byDate[d.date]={prod:0,res:0,rebarba:0,piso:0,pct:0};
-    byDate[d.date].prod+=d.producao_kg;byDate[d.date].res+=d.residuo_total;
-    byDate[d.date].rebarba+=d.residuo_rebarba;byDate[d.date].piso+=d.residuo_piso;
+  const byDate={};const _k=x=>_rptMensal(meses)?x.slice(0,7):x;
+  res.forEach(d=>{const k=_k(d.date);
+    if(!byDate[k])byDate[k]={prod:0,res:0,rebarba:0,piso:0,pct:0};
+    byDate[k].prod+=d.producao_kg;byDate[k].res+=d.residuo_total;
+    byDate[k].rebarba+=d.residuo_rebarba;byDate[k].piso+=d.residuo_piso;
   });
   Object.values(byDate).forEach(d=>{ d.pct=d.prod>0?d.res/d.prod:0; });
 
-  html+=`<div class="pr-section pr-page-break"><div class="pr-section-title">📅 Histórico Diário de Resíduos</div>
+  html+=`<div class="pr-section"><div class="pr-section-title">📅 Histórico ${_rptMensal(meses)?'Mensal':'Diário'} de Resíduos</div>
   <table class="pr-table"><thead><tr>
-    <th>Data</th><th class="r">Produção (kg)</th><th class="r">Resíduo Total</th>
+    <th>${_rptMensal(meses)?'Mês':'Data'}</th><th class="r">Produção (kg)</th><th class="r">Resíduo Total</th>
     <th class="r">Rebarba</th><th class="r">Piso</th><th class="r">% Resíduo</th><th class="r">Valor</th>
   </tr></thead><tbody>
   ${Object.entries(byDate).sort((a,b)=>a[0].localeCompare(b[0])).map(([date,d])=>`<tr>
-    <td>${_rfd(date)}</td><td class="r">${_rf(d.prod,0)}</td>
+    <td>${_rptLbl(date)}</td><td class="r">${_rf(d.prod,0)}</td>
     <td class="r">${_rf(d.res,1)}</td><td class="r dim">${_rf(d.rebarba,1)}</td>
     <td class="r dim">${_rf(d.piso,1)}</td>
     <td class="r ${d.pct<0.025?'good':d.pct<=0.03?'warn':'bad'}">${_rfp(d.pct)}</td>
@@ -3222,9 +3397,9 @@ function buildRptQualidade(meses){
   var html=_pageHeader('Relatório de Qualidade — Não Conformidades',_periodoLabel(ms),ncTotal+' NCs registradas · controle desde '+inicioLbl);
   html+='<div class="pr-section"><div class="pr-section-title">📊 Indicadores de Qualidade</div>';
   html+='<div class="pr-kpis pr-kpis-4">';
-  html+=_kpi('% NC Geral',pctG+'%',ncTotal+' NCs / '+(prod.cx+prod.tp)+' un.','#0891b2',_pill.apply(null,pill2(pctG)));
-  html+=_kpi('% NC Caixas',pctCx+'%',ncCx+' NC / '+prod.cx+' cx','#3b5bdb',_pill.apply(null,pill2(pctCx)));
-  html+=_kpi('% NC Tampas',pctTp+'%',ncTp+' NC / '+prod.tp+' tp','#7c3aed',_pill.apply(null,pill2(pctTp)));
+  html+=_kpi('% NC Geral',pctG+'%',ncTotal+' NCs / '+(prod.cx+prod.tp)+' un.','#2f6db5',_pill.apply(null,pill2(pctG)));
+  html+=_kpi('% NC Caixas',pctCx+'%',ncCx+' NC / '+prod.cx+' cx','#0b2350',_pill.apply(null,pill2(pctCx)));
+  html+=_kpi('% NC Tampas',pctTp+'%',ncTp+' NC / '+prod.tp+' tp','#c9971f',_pill.apply(null,pill2(pctTp)));
   html+=_kpi('Total NCs',ncTotal,'desde '+inicioLbl,'#dc2626');
   html+='</div></div>';
   if(!ncTotal){html+=_footer();return html;}
@@ -3235,16 +3410,16 @@ function buildRptQualidade(meses){
   html+='<tr class="total"><td colspan="2">TOTAL</td><td class="r">'+ncTotal+'</td><td class="r">100%</td><td colspan="2"></td></tr></tbody></table>';
   var maxT=pTipo[0]?pTipo[0][1]:1;
   html+='<div style="margin-top:8pt">';
-  pTipo.forEach(function(e){var w=Math.round(e[1]/maxT*100);html+='<div class="pr-hbar-row"><div class="pr-hbar-lbl" style="width:28pt;font-size:7pt">'+e[0]+'</div><div class="pr-hbar-track"><div class="pr-hbar-fill" style="width:'+w+'%;background:#3b5bdb"></div></div><div class="pr-hbar-val">'+e[1]+'</div></div>';});
+  pTipo.forEach(function(e){var w=Math.round(e[1]/maxT*100);html+='<div class="pr-hbar-row"><div class="pr-hbar-lbl" style="width:28pt;font-size:7pt">'+e[0]+'</div><div class="pr-hbar-track"><div class="pr-hbar-fill" style="width:'+w+'%;background:#0b2350"></div></div><div class="pr-hbar-val">'+e[1]+'</div></div>';});
   html+='</div></div>';
   // Pareto Produto
   html+='<div class="pr-section"><div class="pr-section-title">📦 Pareto — Por Produto</div>';
   html+='<table class="pr-table"><thead><tr><th>Produto</th><th>Tipo</th><th class="r">NC</th><th class="r">%</th><th class="r">% Ac.</th><th class="r">Prior.</th></tr></thead><tbody>';
-  var c2=0;pProd.forEach(function(e){var pct=e[1]/ncTotal;c2+=pct;var pr=c2<=0.8?'🔴':c2<=0.95?'🟡':'🟢';var isTp=e[0].toLowerCase().startsWith('tampa');html+='<tr><td><b>'+e[0]+'</b></td><td style="color:'+(isTp?'#7c3aed':'#3b5bdb')+'">'+(isTp?'Tampa':'Caixa')+'</td><td class="r"><b>'+e[1]+'</b></td><td class="r">'+_rfp(pct)+'</td><td class="r '+(c2<=0.8?'bad':c2<=0.95?'warn':'good')+'">'+_rfp(c2)+'</td><td class="r">'+pr+'</td></tr>';});
+  var c2=0;pProd.forEach(function(e){var pct=e[1]/ncTotal;c2+=pct;var pr=c2<=0.8?'🔴':c2<=0.95?'🟡':'🟢';var isTp=e[0].toLowerCase().startsWith('tampa');html+='<tr><td><b>'+e[0]+'</b></td><td style="color:'+(isTp?'#c9971f':'#0b2350')+'">'+(isTp?'Tampa':'Caixa')+'</td><td class="r"><b>'+e[1]+'</b></td><td class="r">'+_rfp(pct)+'</td><td class="r '+(c2<=0.8?'bad':c2<=0.95?'warn':'good')+'">'+_rfp(c2)+'</td><td class="r">'+pr+'</td></tr>';});
   html+='<tr class="total"><td colspan="2">TOTAL</td><td class="r">'+ncTotal+'</td><td colspan="3"></td></tr></tbody></table>';
   var maxP=pProd[0]?pProd[0][1]:1;
   html+='<div style="margin-top:8pt">';
-  pProd.forEach(function(e){var w=Math.round(e[1]/maxP*100);var isTp=e[0].toLowerCase().startsWith('tampa');html+='<div class="pr-hbar-row"><div class="pr-hbar-lbl" style="width:60pt;font-size:7pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+e[0]+'</div><div class="pr-hbar-track"><div class="pr-hbar-fill" style="width:'+w+'%;background:'+(isTp?'#7c3aed':'#3b5bdb')+'"></div></div><div class="pr-hbar-val">'+e[1]+'</div></div>';});
+  pProd.forEach(function(e){var w=Math.round(e[1]/maxP*100);var isTp=e[0].toLowerCase().startsWith('tampa');html+='<div class="pr-hbar-row"><div class="pr-hbar-lbl" style="width:60pt;font-size:7pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+e[0]+'</div><div class="pr-hbar-track"><div class="pr-hbar-fill" style="width:'+w+'%;background:'+(isTp?'#c9971f':'#0b2350')+'"></div></div><div class="pr-hbar-val">'+e[1]+'</div></div>';});
   html+='</div></div></div>';
   // Por Operador
   var opR=Object.entries(ncByOp).sort(function(a,b){return b[1]-a[1];});
@@ -3261,12 +3436,14 @@ function buildRptQualidade(meses){
     html+='</tbody></table></div>';
   }
   // Diário
-  html+='<div class="pr-section"><div class="pr-section-title">📅 Registro Diário</div>';
+  html+='<div class="pr-section"><div class="pr-section-title">📅 Registro Diário'+(_rptMensal(ms)?' — último mês com NC':'')+'</div>';
   html+='<table class="pr-table"><thead><tr><th>Data</th><th>Produto</th><th class="r">Qtde</th><th>NC</th><th>Cód.</th><th>Operador</th><th>ST</th></tr></thead><tbody>';
-  Object.keys(ncByDate).sort().forEach(function(d){
+  var _dKeys=Object.keys(ncByDate).sort();
+  if(_rptMensal(ms)&&_dKeys.length){var _ult=_dKeys[_dKeys.length-1].slice(0,7);_dKeys=_dKeys.filter(function(k){return k.slice(0,7)===_ult;});}
+  _dKeys.forEach(function(d){
     var rows=ncByDate[d],tot=rows.reduce(function(s,n){return s+n.qtde;},0);
     var pp=d.split('-'),disp=pp[2]+'/'+pp[1]+'/'+pp[0];
-    html+='<tr style="background:#f0f4ff"><td colspan="7" style="font-weight:700;color:#1e3a8a;font-size:8pt">📅 '+disp+' — '+tot+' NC'+(tot!==1?'s':'')+'</td></tr>';
+    html+='<tr style="background:#faf4e4"><td colspan="7" style="font-weight:700;color:#0b2350;font-size:8pt">📅 '+disp+' — '+tot+' NC'+(tot!==1?'s':'')+'</td></tr>';
     rows.forEach(function(n){html+='<tr><td>'+disp+'</td><td><b>'+n.produto+'</b></td><td class="r">'+n.qtde+'</td><td>'+n.nc+'</td><td><b>'+n.cod_nc+'</b></td><td>'+n.operador+'</td><td>'+n.status+'</td></tr>';});
   });
   html+='</tbody></table></div>';
@@ -3282,7 +3459,7 @@ function buildRptQualidade(meses){
      ['QUEM?','Supervisor de qualidade e operadores'],
      ['COMO?','Análise do processo, treinamento, ajuste de parâmetros'],
      ['QUANTO?',top[1]+' unidades NC — impacto a quantificar']
-    ].forEach(function(r){html+='<tr><td style="width:80pt;font-weight:700;color:#1e3a8a;background:#f0f4ff">'+r[0]+'</td><td>'+r[1]+'</td></tr>';});
+    ].forEach(function(r){html+='<tr><td style="width:80pt;font-weight:700;color:#0b2350;background:#faf4e4">'+r[0]+'</td><td>'+r[1]+'</td></tr>';});
     html+='</tbody></table></div>';
   }
   html+=_footer();
