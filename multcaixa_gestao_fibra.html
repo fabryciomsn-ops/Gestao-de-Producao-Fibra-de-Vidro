@@ -74,6 +74,7 @@ nav{position:sticky;top:0;z-index:300;background:linear-gradient(180deg,#0b2350 
 .plbl{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:600;color:var(--txt)}
 .plbl small{color:var(--txt3);font-weight:400;margin-left:4px}
 /* ═══ KPI: comparação com período anterior ═══ */
+.kpi-val{white-space:nowrap;overflow:hidden}
 .kpi-delta{display:flex;align-items:center;gap:5px;margin-top:6px;font-size:11px;font-weight:600;white-space:nowrap}
 .kpi-delta .vs{color:var(--txt3);font-weight:400}
 .kd-up{color:var(--grn)} .kd-dn{color:var(--red)} .kd-eq{color:var(--txt3)}
@@ -758,7 +759,7 @@ select:focus,input:focus{outline:none;border-color:var(--acc)}
       </table></div>
     </div>
     <div class="card">
-      <div class="ch"><span class="ct">Resumo Diário</span></div>
+      <div class="ch"><span class="ct" id="t-dash-daily">Resumo Diário</span></div>
       <div class="tw"><table id="tbl-dash-daily">
         <thead><tr><th>Data</th><th class="r">CX</th><th class="r">TP</th><th class="r">kg</th><th class="r">Efic.</th><th>Resíduo</th></tr></thead>
         <tbody></tbody>
@@ -766,8 +767,8 @@ select:focus,input:focus{outline:none;border-color:var(--acc)}
     </div>
   </div>
   <div class="g2">
-    <div class="card"><div class="ch"><span class="ct">Eficiência Diária</span><span class="cs">Meta 100%</span></div><div class="cw"><div class="ci sm"><canvas id="ch-eff"></canvas></div></div></div>
-    <div class="card"><div class="ch"><span class="ct">% Resíduo Diário</span><span class="cs">Ótimo &lt;2,5% · OK 2,5-3% · Alto &gt;3%</span></div><div class="cw"><div class="ci sm"><canvas id="ch-rp"></canvas></div></div></div>
+    <div class="card"><div class="ch"><span class="ct" id="t-dash-eff">Eficiência Diária</span><span class="cs">Meta 100%</span></div><div class="cw"><div class="ci sm"><canvas id="ch-eff"></canvas></div></div></div>
+    <div class="card"><div class="ch"><span class="ct" id="t-dash-rp">% Resíduo Diário</span><span class="cs">Ótimo &lt;2,5% · OK 2,5-3% · Alto &gt;3%</span></div><div class="cw"><div class="ci sm"><canvas id="ch-rp"></canvas></div></div></div>
   </div>
 </div>
 
@@ -801,12 +802,12 @@ select:focus,input:focus{outline:none;border-color:var(--acc)}
 
   <!-- Pivot CX -->
   <div class="card" style="margin-bottom:12px">
-    <div class="ch"><span class="ct">Transformação — CX por Modelo × Dia</span><span class="cs" id="pv-cx-tot"></span></div>
+    <div class="ch"><span class="ct" id="t-pv-cx">Transformação — CX por Modelo × Dia</span><span class="cs" id="pv-cx-tot"></span></div>
     <div class="tw tall"><table id="tbl-cx"><thead></thead><tbody></tbody></table></div>
   </div>
   <!-- Pivot TP -->
   <div class="card" id="card-tp" style="margin-bottom:12px">
-    <div class="ch"><span class="ct">Transformação — TP por Modelo × Dia</span><span class="cs" id="pv-tp-tot"></span></div>
+    <div class="ch"><span class="ct" id="t-pv-tp">Transformação — TP por Modelo × Dia</span><span class="cs" id="pv-tp-tot"></span></div>
     <div class="tw tall"><table id="tbl-tp"><thead></thead><tbody></tbody></table></div>
   </div>
 
@@ -817,7 +818,7 @@ select:focus,input:focus{outline:none;border-color:var(--acc)}
         <tbody></tbody>
       </table></div>
     </div>
-    <div class="card"><div class="ch"><span class="ct">KPIs por Dia</span></div>
+    <div class="card"><div class="ch"><span class="ct" id="t-pkpi">KPIs por Dia</span></div>
       <div class="tw"><table id="tbl-pkpi">
         <thead><tr><th>Data</th><th class="r">CX</th><th class="r">TP</th><th class="r">kg</th><th class="r">Meta kg</th><th class="r">Efic.</th><th class="r">% Res.</th><th class="r">Valor R$k</th></tr></thead>
         <tbody></tbody>
@@ -840,7 +841,7 @@ select:focus,input:focus{outline:none;border-color:var(--acc)}
     </div>
   </div>
   <div class="g2">
-    <div class="card"><div class="ch"><span class="ct">Detalhe por Operador / Dia</span></div>
+    <div class="card"><div class="ch"><span class="ct" id="t-res">Detalhe por Operador / Dia</span></div>
       <div class="tw tall"><table id="tbl-res">
         <thead><tr><th>Data</th><th>Operador</th><th class="r">Prod. kg</th><th class="r">Rebarba kg</th><th class="r">Piso kg</th><th class="r">Res. Total</th><th class="r">% Resíduo</th><th>Status</th></tr></thead>
         <tbody></tbody>
@@ -853,7 +854,7 @@ select:focus,input:focus{outline:none;border-color:var(--acc)}
       </table></div>
     </div>
   </div>
-  <div class="card"><div class="ch"><span class="ct">Evolução % Resíduo por Operador</span></div>
+  <div class="card"><div class="ch"><span class="ct" id="t-res-ev">Evolução % Resíduo por Operador</span></div>
     <div class="cw"><div class="ci"><canvas id="ch-res-ev"></canvas></div></div>
   </div>
 </div>
@@ -868,11 +869,11 @@ select:focus,input:focus{outline:none;border-color:var(--acc)}
         <tbody></tbody>
       </table></div>
     </div>
-    <div class="card"><div class="ch"><span class="ct">Produção por Dia — Todos Operadores</span></div>
+    <div class="card"><div class="ch"><span class="ct" id="t-op-dia">Produção por Dia — Todos Operadores</span></div>
       <div class="tw tall"><table id="tbl-op-dia"><thead></thead><tbody></tbody></table></div>
     </div>
   </div>
-  <div class="card"><div class="ch"><span class="ct">Evolução de Produção por Operador (kg/dia)</span></div>
+  <div class="card"><div class="ch"><span class="ct" id="t-op-ev">Evolução de Produção por Operador (kg/dia)</span></div>
     <div class="cw"><div class="ci lg"><canvas id="ch-op-ev"></canvas></div></div>
   </div>
 </div>
@@ -893,12 +894,12 @@ select:focus,input:focus{outline:none;border-color:var(--acc)}
       </table></div>
     </div>
     <div class="card">
-      <div class="ch"><span class="ct">kg Transformado Diário — Padrão vs Real</span><span class="cs" id="pes-preco-lbl"></span></div>
+      <div class="ch"><span class="ct" id="t-pes-kg">kg Transformado Diário — Padrão vs Real</span><span class="cs" id="pes-preco-lbl"></span></div>
       <div class="cw"><div class="ci lg"><canvas id="ch-pes-kg"></canvas></div></div>
     </div>
   </div>
   <div class="card" style="margin-bottom:12px">
-    <div class="ch"><span class="ct">Pesagens Diárias — CX e TP Pesadas por Dia</span></div>
+    <div class="ch"><span class="ct" id="t-pes-d">Pesagens Diárias — CX e TP Pesadas por Dia</span></div>
     <div class="tw tall"><table id="tbl-pes-diario">
       <thead><tr>
         <th>Data</th>
@@ -930,7 +931,7 @@ select:focus,input:focus{outline:none;border-color:var(--acc)}
     <div class="tw auto" style="margin-top:4px;overflow-x:auto" id="wrap-pes-prod"></div>
   </div>
   <div class="card">
-    <div class="ch"><span class="ct">Resultado Financeiro — Diário e Acumulado</span><span class="cs" id="pes-result-lbl"></span></div>
+    <div class="ch"><span class="ct" id="t-pes-r">Resultado Financeiro — Diário e Acumulado</span><span class="cs" id="pes-result-lbl"></span></div>
     <div class="cw"><div class="ci lg"><canvas id="ch-pes-perda"></canvas></div></div>
   </div>
 </div>
@@ -968,7 +969,7 @@ select:focus,input:focus{outline:none;border-color:var(--acc)}
   </div>
   <div class="card" style="margin-bottom:12px">
     <div class="ch"><span class="ct">📅 Registro Diário de Não Conformidades</span></div>
-    <div class="cw"><div id="qual-daily-table" style="overflow-x:auto"></div></div>
+    <div class="cw"><div id="qual-daily-table" style="overflow:auto;max-height:560px"></div></div>
   </div>
   <div class="g2" style="margin-bottom:12px">
     <div class="card">
@@ -1116,9 +1117,68 @@ function syncPeriodo(){
   }
   document.querySelectorAll('#pchips .pchip').forEach(c=>c.classList.toggle('on',c.dataset.p===match));
   const lbl=document.getElementById('period-label');
-  if(lbl) lbl.innerHTML=arr.length===1?MFULL[arr[0]]:`${MSHORT[arr[0]]}/${_myr(arr[0])} – ${MSHORT[arr[arr.length-1]]}/${_myr(arr[arr.length-1])}<small>${arr.length} meses</small>`;
+  if(lbl) lbl.innerHTML=arr.length===1?MFULL[arr[0]]:`${MSHORT[arr[0]]}/${_myr(arr[0])} – ${MSHORT[arr[arr.length-1]]}/${_myr(arr[arr.length-1])}<small>${arr.length} meses${arr.length>2?' · visão mensal':''}</small>`;
 }
 function updateMBtns_(){syncPeriodo();}
+
+// ── Agrupamento automático: período com mais de 2 meses → visão mensal ──
+function porMes(){return selMonths.size>2;}
+const _MN=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+function gKey(date){return porMes()?String(date).slice(0,7):date;}
+function gLbl(k){if(String(k).length===7){const [y,m]=k.split('-');return _MN[+m-1]+'/'+y.slice(2);}return fd(k);}
+function agrupaDias(days){
+  if(!porMes()) return days.map(d=>({...d,lbl:fd(d.date)}));
+  const g={};
+  days.forEach(d=>{const k=gKey(d.date);
+    const o=g[k]||(g[k]={date:k,total_cx:0,total_tp:0,prod_kg:0,meta_kg:0,valor:0,_ef:0,_rp:0,n:0,products:{}});
+    o.total_cx+=d.total_cx||0;o.total_tp+=d.total_tp||0;o.prod_kg+=d.prod_kg||0;o.meta_kg+=d.meta_kg||0;o.valor+=d.valor||0;
+    o._ef+=d.eficiencia||0;o._rp+=d.residuo_pct||0;o.n++;
+    Object.entries(d.products||{}).forEach(([p,v])=>{const q=o.products[p]||(o.products[p]={cx:0,tp:0});q.cx+=v?.cx||0;q.tp+=v?.tp||0;});
+  });
+  return Object.values(g).sort((a,b)=>a.date.localeCompare(b.date)).map(o=>({...o,lbl:gLbl(o.date),eficiencia:o._ef/o.n,residuo_pct:o._rp/o.n}));
+}
+function agrupaPes(dm){
+  if(!porMes()) return dm.map(d=>({...d,lbl:fd(d.date)}));
+  const g={};
+  dm.forEach(d=>{const k=gKey(d.date);
+    const o=g[k]||(g[k]={date:k,cx_u:0,tp_u:0,kg_pad:0,kg_real:0,delta_kg:0,efeito_rs:0,_v:{}});
+    ['cx_u','tp_u','kg_pad','kg_real','delta_kg','efeito_rs'].forEach(c=>o[c]+=d[c]||0);
+    Object.entries(d.varByProd||{}).forEach(([n,v])=>{const q=o._v[n]||(o._v[n]={dk:0,pct:v.pct});q.dk+=v.dk;});
+  });
+  return Object.values(g).sort((a,b)=>a.date.localeCompare(b.date)).map(o=>({...o,lbl:gLbl(o.date),
+    bigV:Object.entries(o._v).sort((a,b)=>Math.abs(b[1].dk)-Math.abs(a[1].dk))[0]}));
+}
+// títulos e 1ª coluna mudam conforme a visão (dia/mês)
+const _TIT={
+  't-dash-daily':['Resumo Diário','Resumo Mensal'],
+  't-dash-eff':['Eficiência Diária','Eficiência Mensal (média)'],
+  't-dash-rp':['% Resíduo Diário','% Resíduo Mensal (média)'],
+  't-pv-cx':['Transformação — CX por Modelo × Dia','Transformação — CX por Modelo × Mês'],
+  't-pv-tp':['Transformação — TP por Modelo × Dia','Transformação — TP por Modelo × Mês'],
+  't-pkpi':['KPIs por Dia','KPIs por Mês'],
+  't-res':['Detalhe por Operador / Dia','Detalhe por Operador / Mês'],
+  't-res-ev':['Evolução % Resíduo por Operador','Evolução % Resíduo por Operador — mensal'],
+  't-op-dia':['Produção por Dia — Todos Operadores','Produção por Mês — Todos Operadores (kg)'],
+  't-op-ev':['Evolução de Produção por Operador (kg/dia)','Evolução de Produção por Operador (média kg/dia no mês)'],
+  't-pes-kg':['kg Transformado Diário — Padrão vs Real','kg Transformado por Mês — Padrão vs Real'],
+  't-pes-d':['Pesagens Diárias — CX e TP Pesadas por Dia','Pesagens por Mês — CX e TP Pesadas'],
+  't-pes-r':['Resultado Financeiro — Diário e Acumulado','Resultado Financeiro — Mensal e Acumulado'],
+};
+function _ajustaKpis(){
+  // reduz a fonte do valor até caber inteiro no card (mín. 15px)
+  document.querySelectorAll('.page.on .kpi-val').forEach(e=>{
+    e.style.fontSize='';
+    let fs=parseFloat(getComputedStyle(e).fontSize)||28;
+    e.style.whiteSpace='';
+    while(e.scrollWidth>e.clientWidth+1&&fs>15){fs-=1;e.style.fontSize=fs+'px';}
+    if(e.scrollWidth>e.clientWidth+1) e.style.whiteSpace='normal'; // texto longo: quebra linha
+  });
+}
+function _titulos(){
+  const i=porMes()?1:0;
+  Object.entries(_TIT).forEach(([id,t])=>{const e=document.getElementById(id);if(e)e.textContent=t[i];});
+  ['tbl-dash-daily','tbl-pkpi','tbl-res','tbl-pes-diario'].forEach(id=>{const th=document.querySelector('#'+id+' thead th');if(th)th.textContent=i?'Mês':'Data';});
+}
 
 // período anterior de mesmo tamanho (para comparação dos KPIs)
 function periodoAnterior(ms){
@@ -1134,19 +1194,19 @@ function _lblPeriodo(ms){
 // ════════════ HELPERS ════════════
 const f=(n,d=0)=>(isNaN(n)||n==null)?'—':n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const fp=n=>n?(n*100).toFixed(2)+'%':'—';
-const fd=d=>{if(!d)return'—';const p=d.split('-');return`${p[2]}-${p[1]}`;}; // dd-mm
+const fd=d=>{if(!d)return'—';const p=d.split('-');return _multiAno()?`${p[2]}/${p[1]}/${p[0].slice(2)}`:`${p[2]}/${p[1]}`;};
 
 function getDays(ms){
   const arr=[];
   const mlist=[...ms].sort((a,b)=>ALL_MONTHS.indexOf(a)-ALL_MONTHS.indexOf(b));
-  mlist.forEach(m=>{Object.values(PROD[m]||{}).forEach(d=>arr.push({...d,_month:m}))});
+  mlist.forEach(m=>{Object.values(PROD[m]||{}).forEach(d=>{if(d.date>='2020')arr.push({...d,_month:m});})});
   return arr.sort((a,b)=>a.date.localeCompare(b.date));
 }
 function getRes(ms){
   const arr=[];
   const mlist=[...ms].sort((a,b)=>ALL_MONTHS.indexOf(a)-ALL_MONTHS.indexOf(b));
   mlist.forEach(m=>{((RES[RKEY[m]]||{}).linha32||[]).forEach(d=>{
-    if(d.producao_kg>0) arr.push({...d,_month:m}); // ignorar dias zerados
+    if(d.producao_kg>0&&d.date>='2020') arr.push({...d,_month:m}); // ignora dias zerados e datas inválidas
   })});
   return arr.sort((a,b)=>a.date.localeCompare(b.date));
 }
@@ -1200,8 +1260,10 @@ function goPage(name,btn){
 function renderAll(){
   const pg=document.querySelector('.page.on');
   if(!pg)return;
+  _titulos();
   const id=pg.id.replace('page-','');
   ({dashboard:renderDashboard,producao:renderProducao,residuos:renderResiduos,operadores:renderOperadores,pesagens:renderPesagens,qualidade:renderQualidade,comparativo:renderComparativo})[id]?.();
+  _ajustaKpis();
 }
 
 // ════════════ DASHBOARD ════════════
@@ -1316,22 +1378,23 @@ function renderDashboard(){
   document.querySelector('#tbl-dash-prod tbody').innerHTML=prows.join('')+`<tr class="trow"><td>TOTAL</td><td class="n">${f(_sumCx)}</td><td class="n">${f(_sumTp)}</td><td class="n dim">${f(days.length>0?_sumCx/days.length:0,1)}</td><td class="n dim">${f(days.length>0?_sumTp/days.length:0,1)}</td><td></td><td class="n">${f(Math.round(totKgBase))}</td></tr>`;
 
   // Daily table
-  document.querySelector('#tbl-dash-daily tbody').innerHTML=days.map(d=>`<tr>
-    <td class="b" style="font-family:'Barlow Condensed';font-size:13px">${fd(d.date)}</td>
+  const _dg=agrupaDias(days);
+  document.querySelector('#tbl-dash-daily tbody').innerHTML=_dg.map(d=>`<tr>
+    <td class="b" style="font-family:'Barlow Condensed';font-size:13px">${d.lbl}</td>
     <td class="n">${f(d.total_cx)}</td><td class="n">${f(d.total_tp)}</td><td class="n">${f(d.prod_kg)}</td>
     <td class="n" style="color:${ecol(d.eficiencia)}">${fp(d.eficiencia)}</td>
     <td><span class="pill ${ppill(d.residuo_pct)}">${fp(d.residuo_pct)}</span></td>
   </tr>`).join('');
 
-  const labels=days.map(d=>fd(d.date));
+  const labels=_dg.map(d=>d.lbl);
   mkChart('ch-eff',{type:'line',data:{labels,datasets:[
-    {label:'Efic.',data:days.map(d=>+(d.eficiencia*100).toFixed(1)),borderColor:'#e3b341',backgroundColor:'rgba(227,179,65,.07)',fill:true,tension:.4,pointRadius:2,pointBackgroundColor:days.map(d=>d.eficiencia>=0.85?'#00e5a0':'#ff4d6d')},
-    {label:'Meta',data:days.map(()=>100),borderColor:'rgba(255,210,63,.35)',borderDash:[4,4],pointRadius:0,fill:false}
+    {label:'Efic.',data:_dg.map(d=>+(d.eficiencia*100).toFixed(1)),borderColor:'#e3b341',backgroundColor:'rgba(227,179,65,.07)',fill:true,tension:.4,pointRadius:2,pointBackgroundColor:_dg.map(d=>d.eficiencia>=0.85?'#00e5a0':'#ff4d6d')},
+    {label:'Meta',data:_dg.map(()=>100),borderColor:'rgba(255,210,63,.35)',borderDash:[4,4],pointRadius:0,fill:false}
   ]},options:{plugins:{legend:{display:false}},scales:{y:{min:0,max:120,ticks:{callback:v=>v+'%'}}}}});
 
   mkChart('ch-rp',{type:'line',data:{labels,datasets:[
-    {label:'% Res.',data:days.map(d=>+(d.residuo_pct*100).toFixed(2)),borderColor:'#ff4d6d',backgroundColor:'rgba(255,77,109,.07)',fill:true,tension:.4,pointRadius:2,pointBackgroundColor:days.map(d=>d.residuo_pct<0.025?'#00e5a0':d.residuo_pct<=0.03?'#ffd23f':'#ff4d6d')},
-    {label:'Meta 3%',data:days.map(()=>3),borderColor:'rgba(255,210,63,.35)',borderDash:[4,4],pointRadius:0,fill:false}
+    {label:'% Res.',data:_dg.map(d=>+(d.residuo_pct*100).toFixed(2)),borderColor:'#ff4d6d',backgroundColor:'rgba(255,77,109,.07)',fill:true,tension:.4,pointRadius:2,pointBackgroundColor:_dg.map(d=>d.residuo_pct<0.025?'#00e5a0':d.residuo_pct<=0.03?'#ffd23f':'#ff4d6d')},
+    {label:'Meta 3%',data:_dg.map(()=>3),borderColor:'rgba(255,210,63,.35)',borderDash:[4,4],pointRadius:0,fill:false}
   ]},options:{plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>v+'%'}}}}});
   // ── Indicadores gerais 12 meses ──
   const _st12=ALL_MONTHS.slice(-12).map(_statsMes).filter(Boolean);
@@ -1402,15 +1465,16 @@ function renderProducao(){
   document.getElementById('card-tp').style.display=tipo==='cx'?'none':'';
 
   const actProds=prodFilt==='all'?PRODUCTS.filter(p=>days.some(d=>(d.products[p]?.cx||0)+(d.products[p]?.tp||0)>0)):[prodFilt];
-  const dateLabels=days.map(d=>fd(d.date));
+  const _pg=agrupaDias(days);
+  const dateLabels=_pg.map(d=>d.lbl);
 
   function buildPivot(key,tid,totId){
     const th=document.querySelector(`#${tid} thead`);
     const tb=document.querySelector(`#${tid} tbody`);
-    th.innerHTML=`<tr><th>Modelo</th>${dateLabels.map(d=>`<th class="r">${d}</th>`).join('')}<th class="r">Total</th><th class="r">Média</th></tr>`;
+    th.innerHTML=`<tr><th>Modelo</th>${dateLabels.map(d=>`<th class="r">${d}</th>`).join('')}<th class="r">Total</th><th class="r">Média/dia</th></tr>`;
     let grand=0;
     const rows=actProds.map(p=>{
-      const vals=days.map(d=>d.products[p]?.[key]||0);
+      const vals=_pg.map(d=>d.products[p]?.[key]||0);
       const tot=vals.reduce((a,b)=>a+b,0);
       if(tot===0)return null;
       grand+=tot;
@@ -1420,7 +1484,7 @@ function renderProducao(){
         :`<td class="n dim">—</td>`).join('');
       return `<tr><td class="b">${p}</td>${cells}<td class="n b">${f(tot)}</td><td class="n dim">${(tot/days.length).toFixed(1)}</td></tr>`;
     }).filter(Boolean);
-    tb.innerHTML=rows.join('')+`<tr class="trow"><td>TOTAL DIA</td>${days.map(d=>`<td class="n">${f(actProds.reduce((a,p)=>a+(d.products[p]?.[key]||0),0))}</td>`).join('')}<td class="n b">${f(grand)}</td><td></td></tr>`;
+    tb.innerHTML=rows.join('')+`<tr class="trow"><td>TOTAL</td>${_pg.map(d=>`<td class="n">${f(actProds.reduce((a,p)=>a+(d.products[p]?.[key]||0),0))}</td>`).join('')}<td class="n b">${f(grand)}</td><td></td></tr>`;
     document.getElementById(totId).textContent=`Total: ${f(grand)}`;
   }
   if(tipo!=='tp') buildPivot('cx','tbl-cx','pv-cx-tot');
@@ -1441,8 +1505,8 @@ function renderProducao(){
   }).join('');
 
   // KPI por dia
-  document.querySelector('#tbl-pkpi tbody').innerHTML=days.map(d=>`<tr>
-    <td class="b" style="font-family:'Barlow Condensed';font-size:13px">${fd(d.date)}</td>
+  document.querySelector('#tbl-pkpi tbody').innerHTML=_pg.map(d=>`<tr>
+    <td class="b" style="font-family:'Barlow Condensed';font-size:13px">${d.lbl}</td>
     <td class="n">${f(d.total_cx)}</td><td class="n">${f(d.total_tp)}</td>
     <td class="n">${f(d.prod_kg)}</td><td class="n dim">${f(d.meta_kg)}</td>
     <td class="n" style="color:${ecol(d.eficiencia)}">${fp(d.eficiencia)}</td>
@@ -1453,8 +1517,8 @@ function renderProducao(){
   // Acumulado chart
   let accCx=0,accTp=0;
   mkChart('ch-acum',{type:'line',data:{labels:dateLabels,datasets:[
-    {label:'CX Acumulado',data:days.map(d=>{accCx+=d.total_cx;return accCx;}),borderColor:'#e3b341',fill:false,tension:.4,pointRadius:2},
-    {label:'TP Acumulado',data:days.map(d=>{accTp+=d.total_tp;return accTp;}),borderColor:'#ff6b35',fill:false,tension:.4,pointRadius:2,borderDash:[4,3]}
+    {label:'CX Acumulado',data:_pg.map(d=>{accCx+=d.total_cx;return accCx;}),borderColor:'#e3b341',fill:false,tension:.4,pointRadius:2},
+    {label:'TP Acumulado',data:_pg.map(d=>{accTp+=d.total_tp;return accTp;}),borderColor:'#ff6b35',fill:false,tension:.4,pointRadius:2,borderDash:[4,3]}
   ]},options:{}});
 }
 
@@ -1524,13 +1588,13 @@ function renderResiduos(){
   renderResTable();
 
   // Evolution
-  const bd={};res.forEach(d=>{
-    if(!bd[d.date])bd[d.date]={};
-    if(!bd[d.date][d.operador])bd[d.date][d.operador]={p:0,r:0};
-    bd[d.date][d.operador].p+=d.producao_kg;bd[d.date][d.operador].r+=d.residuo_total;
+  const bd={};res.forEach(d=>{const k=gKey(d.date);
+    if(!bd[k])bd[k]={};
+    if(!bd[k][d.operador])bd[k][d.operador]={p:0,r:0};
+    bd[k][d.operador].p+=d.producao_kg;bd[k][d.operador].r+=d.residuo_total;
   });
   const sdates=Object.keys(bd).sort();
-  mkChart('ch-res-ev',{type:'line',data:{labels:sdates.map(d=>fd(d)),datasets:ops.map(op=>({
+  mkChart('ch-res-ev',{type:'line',data:{labels:sdates.map(gLbl),datasets:ops.map(op=>({
     label:op,
     data:sdates.map(d=>{const v=bd[d]?.[op];return v&&v.p>0?+(v.r/v.p*100).toFixed(2):null;}),
     borderColor:OPCOL[op]||'#a9bbd8',backgroundColor:'transparent',tension:.4,pointRadius:2,spanGaps:true
@@ -1540,9 +1604,17 @@ function renderResiduos(){
 function renderResTable(){
   const res=getRes(selMonths);
   const fo=document.getElementById('fr-op').value;
-  const data=fo==='all'?res:res.filter(d=>d.operador===fo);
+  let data=fo==='all'?res:res.filter(d=>d.operador===fo);
+  if(porMes()){
+    const g={};
+    data.forEach(d=>{const k=gKey(d.date)+'|'+d.operador;
+      const o=g[k]||(g[k]={date:gKey(d.date),operador:d.operador,producao_kg:0,residuo_rebarba:0,residuo_piso:0,residuo_total:0});
+      o.producao_kg+=d.producao_kg;o.residuo_rebarba+=d.residuo_rebarba;o.residuo_piso+=d.residuo_piso;o.residuo_total+=d.residuo_total;});
+    data=Object.values(g).map(o=>({...o,pct_residuo:o.producao_kg>0?o.residuo_total/o.producao_kg:0}))
+      .sort((a,b)=>a.date.localeCompare(b.date)||a.operador.localeCompare(b.operador));
+  }
   document.querySelector('#tbl-res tbody').innerHTML=data.map(d=>`<tr>
-    <td style="font-family:'Barlow Condensed';font-size:13px">${fd(d.date)}</td>
+    <td style="font-family:'Barlow Condensed';font-size:13px">${gLbl(d.date)}</td>
     <td><span class="dot" style="background:${OPCOL[d.operador]||'#a9bbd8'}"></span>${d.operador}</td>
     <td class="n">${f(d.producao_kg,0)}</td>
     <td class="n">${f(d.residuo_rebarba,1)}</td>
@@ -1609,27 +1681,28 @@ function renderOperadores(){
   }).join('');
 
   // Pivot: dia x operador
-  const bd={};res.forEach(d=>{
-    if(!bd[d.date])bd[d.date]={};
-    bd[d.date][d.operador]=(bd[d.date][d.operador]||0)+d.producao_kg;
+  const bd={},bc={};res.forEach(d=>{const k=gKey(d.date);
+    if(!bd[k]){bd[k]={};bc[k]={};}
+    bd[k][d.operador]=(bd[k][d.operador]||0)+d.producao_kg;
+    bc[k][d.operador]=(bc[k][d.operador]||new Set()).add(d.date);
   });
   const sdates=Object.keys(bd).sort();
   const sortedOps=[...ops].sort();
   const thead=document.querySelector('#tbl-op-dia thead');
   const tbody=document.querySelector('#tbl-op-dia tbody');
-  thead.innerHTML=`<tr><th>Data</th>${sortedOps.map(o=>`<th class="r" style="color:${OPCOL[o]||'#a9bbd8'}">${o}</th>`).join('')}<th class="r">Total</th></tr>`;
+  thead.innerHTML=`<tr><th>${porMes()?'Mês':'Data'}</th>${sortedOps.map(o=>`<th class="r" style="color:${OPCOL[o]||'#a9bbd8'}">${o}</th>`).join('')}<th class="r">Total</th></tr>`;
   tbody.innerHTML=sdates.map(date=>{
     const vals=sortedOps.map(op=>bd[date][op]||0);
     const tot=vals.reduce((a,b)=>a+b,0);
     return `<tr>
-      <td style="font-family:'Barlow Condensed';font-size:13px">${fd(date)}</td>
+      <td style="font-family:'Barlow Condensed';font-size:13px">${gLbl(date)}</td>
       ${sortedOps.map((op,i)=>vals[i]>0?`<td class="n" style="color:${OPCOL[op]||'#a9bbd8'}">${f(vals[i],0)}</td>`:`<td class="n dim">—</td>`).join('')}
       <td class="n b">${f(tot,0)}</td>
     </tr>`;
   }).join('');
 
-  mkChart('ch-op-ev',{type:'line',data:{labels:sdates.map(d=>fd(d)),datasets:ops.map(op=>({
-    label:op,data:sdates.map(d=>bd[d]?.[op]||null),
+  mkChart('ch-op-ev',{type:'line',data:{labels:sdates.map(gLbl),datasets:ops.map(op=>({
+    label:op,data:sdates.map(d=>{const v=bd[d]?.[op];if(!v)return null;return porMes()?Math.round(v/bc[d][op].size):v;}),
     borderColor:OPCOL[op]||'#a9bbd8',backgroundColor:'transparent',tension:.4,pointRadius:3,spanGaps:true
   }))},options:{}});
 }
@@ -1708,7 +1781,7 @@ function renderPesagens(){
     const efeito_rs=-(delta_kg*PRECO); // negativo=perda(acima peso), positivo=ganho(abaixo peso)
     totCx+=cx_u; totTp+=tp_u; totKgReal+=kg_real;
     const bigV=Object.entries(varByProd).sort((a,b)=>Math.abs(b[1].dk)-Math.abs(a[1].dk))[0];
-    return {date:d.date,cx_u,tp_u,kg_pad,kg_real,delta_kg,efeito_rs,bigV};
+    return {date:d.date,cx_u,tp_u,kg_pad,kg_real,delta_kg,efeito_rs,bigV,varByProd};
   });
 
   const totDelta=totKgReal-totKgPad;
@@ -1773,7 +1846,8 @@ function renderPesagens(){
     }).join('');
 
   // ── Tabela diária ──────────────────────────────────────────────────────────
-  document.querySelector('#tbl-pes-diario tbody').innerHTML=dayMetrics.map(d=>{
+  const _pesG=agrupaPes(dayMetrics);
+  document.querySelector('#tbl-pes-diario tbody').innerHTML=_pesG.map(d=>{
     const efCol=d.efeito_rs>0?'var(--grn)':d.efeito_rs<0?'var(--red)':'var(--txt2)';
     const efStr=d.efeito_rs===0?'—':(d.efeito_rs>0?'+R$'+f(d.efeito_rs,2):'-R$'+f(Math.abs(d.efeito_rs),2));
     const dkStr=d.delta_kg===0?'—':(d.delta_kg>0?'+'+f(d.delta_kg,1):f(d.delta_kg,1));
@@ -1785,7 +1859,7 @@ function renderPesagens(){
     const varPctStr=d.kg_pad===0?'—':(varPct>0?'+':'')+varPct.toFixed(1)+'%';
     const varPctCol=Math.abs(varPct)<=3?'var(--grn)':Math.abs(varPct)<=5?'var(--ylw)':'var(--red)';
     return `<tr>
-      <td style="font-family:'Barlow Condensed';font-size:13px">${fd(d.date)}</td>
+      <td style="font-family:'Barlow Condensed';font-size:13px">${d.lbl}</td>
       <td class="n">${d.cx_u>0?f(d.cx_u,0):'—'}</td>
       <td class="n">${d.tp_u>0?f(d.tp_u,0):'—'}</td>
       <td class="n">${d.kg_pad>0?f(d.kg_pad,0):'—'}</td>
@@ -1798,13 +1872,13 @@ function renderPesagens(){
   }).join('');
 
   // ── Chart: kg padrão vs real (CX+TP juntos) ────────────────────────────────
-  const labels=dayMetrics.map(d=>fd(d.date));
+  const labels=_pesG.map(d=>d.lbl);
   mkChart('ch-pes-kg',{type:'bar',data:{labels,datasets:[
-    {label:'kg Padrão',data:dayMetrics.map(d=>+d.kg_pad.toFixed(0)),
+    {label:'kg Padrão',data:_pesG.map(d=>+d.kg_pad.toFixed(0)),
      backgroundColor:'rgba(227,179,65,.25)',borderColor:'#e3b341',borderWidth:1},
-    {label:'kg Real',data:dayMetrics.map(d=>+d.kg_real.toFixed(0)),
-     backgroundColor:dayMetrics.map(d=>d.delta_kg>0?'rgba(255,77,109,.55)':'rgba(0,229,160,.55)'),
-     borderColor:dayMetrics.map(d=>d.delta_kg>0?'#ff4d6d':'#00e5a0'),borderWidth:1}
+    {label:'kg Real',data:_pesG.map(d=>+d.kg_real.toFixed(0)),
+     backgroundColor:_pesG.map(d=>d.delta_kg>0?'rgba(255,77,109,.55)':'rgba(0,229,160,.55)'),
+     borderColor:_pesG.map(d=>d.delta_kg>0?'#ff4d6d':'#00e5a0'),borderWidth:1}
   ]},options:{scales:{y:{beginAtZero:false,ticks:{callback:v=>f(v,0)+' kg'}}},
     plugins:{legend:{display:true}}}});
 
@@ -1813,12 +1887,12 @@ function renderPesagens(){
   document.getElementById('pes-result-lbl').textContent=
     `${efeitoLabel} acumulado: ${totEfeito>=0?'+R$':'-R$'}${f(Math.abs(totEfeito),2)}`;
   mkChart('ch-pes-perda',{type:'bar',data:{labels,datasets:[
-    {label:'Efeito diário R$',
-     data:dayMetrics.map(d=>+d.efeito_rs.toFixed(2)),
-     backgroundColor:dayMetrics.map(d=>d.efeito_rs>=0?'rgba(0,229,160,.5)':'rgba(255,77,109,.5)'),
-     borderColor:dayMetrics.map(d=>d.efeito_rs>=0?'#00e5a0':'#ff4d6d'),borderWidth:1},
+    {label:porMes()?'Efeito mensal R$':'Efeito diário R$',
+     data:_pesG.map(d=>+d.efeito_rs.toFixed(2)),
+     backgroundColor:_pesG.map(d=>d.efeito_rs>=0?'rgba(0,229,160,.5)':'rgba(255,77,109,.5)'),
+     borderColor:_pesG.map(d=>d.efeito_rs>=0?'#00e5a0':'#ff4d6d'),borderWidth:1},
     {label:'Acumulado R$',type:'line',
-     data:dayMetrics.map(d=>{acc+=d.efeito_rs;return +acc.toFixed(2);}),
+     data:_pesG.map(d=>{acc+=d.efeito_rs;return +acc.toFixed(2);}),
      borderColor:totEfeito>=0?'#00e5a0':'#ff4d6d',
      backgroundColor:'transparent',tension:.4,pointRadius:3,yAxisID:'y1'}
   ]},options:{scales:{
@@ -3131,6 +3205,7 @@ function gerarRelatorio(){
 // ════════════════════════════════════════════════════════════
 syncPeriodo();
 renderDashboard();
+_ajustaKpis();
 </script>
 </body>
 </html>
