@@ -741,6 +741,14 @@ select:focus,input:focus{outline:none;border-color:var(--acc)}
 <div id="page-dashboard" class="page on">
   <div id="dash-alerts"></div>
   <div class="krow" id="dash-kpis"></div>
+  <div class="card">
+    <div class="ch"><span class="ct">Tendência — Últimos 12 Meses</span><span class="cs">Barras: produção (t) · Linhas: eficiência e % resíduo · em dourado = período selecionado</span></div>
+    <div class="cw"><div class="ci"><canvas id="ch-dash-trend"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="ch"><span class="ct">Indicadores Gerais — Últimos 12 Meses</span><span class="cs" id="dash-ind12-info"></span></div>
+    <div class="tw auto sticky1"><table id="tbl-dash-ind12" class="cmp-tbl"><thead></thead><tbody></tbody></table></div>
+  </div>
   <div class="g12">
     <div class="card">
       <div class="ch"><span class="ct">Produção por Produto</span><span class="cs" id="dash-period-lbl"></span></div>
@@ -760,10 +768,6 @@ select:focus,input:focus{outline:none;border-color:var(--acc)}
   <div class="g2">
     <div class="card"><div class="ch"><span class="ct">Eficiência Diária</span><span class="cs">Meta 100%</span></div><div class="cw"><div class="ci sm"><canvas id="ch-eff"></canvas></div></div></div>
     <div class="card"><div class="ch"><span class="ct">% Resíduo Diário</span><span class="cs">Ótimo &lt;2,5% · OK 2,5-3% · Alto &gt;3%</span></div><div class="cw"><div class="ci sm"><canvas id="ch-rp"></canvas></div></div></div>
-  </div>
-  <div class="card">
-    <div class="ch"><span class="ct">Tendência — Últimos 12 Meses</span><span class="cs">Barras: produção (t) · Linhas: eficiência e % resíduo · destaque = período selecionado</span></div>
-    <div class="cw"><div class="ci"><canvas id="ch-dash-trend"></canvas></div></div>
   </div>
 </div>
 
@@ -1068,6 +1072,7 @@ const _myr=m=>{const p=String(m).split('.');return p[1]||'';};
 const _multiAno=()=>new Set(ALL_MONTHS.map(_myr)).size>1;
 // rótulo curto do mês: "Nov" ou "Nov/26" quando há mais de um ano
 function ML(m){return _multiAno()?`${MSHORT[m]}/${_myr(m)}`:MSHORT[m];}
+function MLA(m){return `${MSHORT[m]}/${_myr(m)}`;}
 function _ordM(ms){return [...ms].sort((a,b)=>_mi(a)-_mi(b));}
 let _presetAtivo=null;
 
@@ -1328,13 +1333,19 @@ function renderDashboard(){
     {label:'% Res.',data:days.map(d=>+(d.residuo_pct*100).toFixed(2)),borderColor:'#ff4d6d',backgroundColor:'rgba(255,77,109,.07)',fill:true,tension:.4,pointRadius:2,pointBackgroundColor:days.map(d=>d.residuo_pct<0.025?'#00e5a0':d.residuo_pct<=0.03?'#ffd23f':'#ff4d6d')},
     {label:'Meta 3%',data:days.map(()=>3),borderColor:'rgba(255,210,63,.35)',borderDash:[4,4],pointRadius:0,fill:false}
   ]},options:{plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>v+'%'}}}}});
+  // ── Indicadores gerais 12 meses ──
+  const _st12=ALL_MONTHS.slice(-12).map(_statsMes).filter(Boolean);
+  if(_st12.length){
+    _tabIndicadores(document.getElementById('tbl-dash-ind12'),_st12);
+    document.getElementById('dash-ind12-info').textContent=`${MLA(_st12[0].m)} a ${MLA(_st12[_st12.length-1].m)} · melhor mês em destaque · Δ = último × anterior`;
+  }
   // ── Tendência 12 meses ──
   const _u12=ALL_MONTHS.slice(-12);
   const _st=_u12.map(m=>{const d=getDays(new Set([m])),r=getRes(new Set([m]));
     const rp=r.reduce((a,x)=>a+x.producao_kg,0),rk=r.reduce((a,x)=>a+x.residuo_total,0);
     return {m,kg:d.reduce((a,x)=>a+x.prod_kg,0)/1000,ef:d.length?d.reduce((a,x)=>a+x.eficiencia,0)/d.length*100:null,res:rp>0?rk/rp*100:null};});
   const _cor=_st.map(x=>selMonths.has(x.m)?'rgba(227,179,65,.85)':'rgba(92,140,214,.35)');
-  mkChart('ch-dash-trend',{data:{labels:_st.map(x=>ML(x.m)),datasets:[
+  mkChart('ch-dash-trend',{data:{labels:_st.map(x=>MLA(x.m)),datasets:[
     {type:'bar',label:'Produção (t)',data:_st.map(x=>+x.kg.toFixed(1)),backgroundColor:_cor,borderRadius:4,yAxisID:'y'},
     {type:'line',label:'Eficiência %',data:_st.map(x=>x.ef&&+x.ef.toFixed(1)),borderColor:'#2fd39a',backgroundColor:'#2fd39a',tension:.35,pointRadius:3,yAxisID:'y1'},
     {type:'line',label:'% Resíduo',data:_st.map(x=>x.res&&+x.res.toFixed(2)),borderColor:'#ff5c7a',backgroundColor:'#ff5c7a',tension:.35,pointRadius:3,yAxisID:'y2'}
@@ -2344,20 +2355,7 @@ function _qDocs(){
   }).join('');
 }
 
-let cmpFiltro='u12';
-function setCmpFiltro(k){cmpFiltro=k;renderComparativo();}
-function _cmpMeses(){
-  if(cmpFiltro==='u12') return ALL_MONTHS.slice(-12);
-  if(cmpFiltro==='tudo') return [...ALL_MONTHS];
-  return ALL_MONTHS.filter(m=>_myr(m)===cmpFiltro);
-}
-function renderComparativo(){
-  const anos=[...new Set(ALL_MONTHS.map(_myr))].reverse();
-  const chips=[['u12','Últimos 12 meses'],...anos.map(y=>[y,'20'+y]),...(ALL_MONTHS.length>12?[['tudo','Todos']]:[])];
-  document.getElementById('cmp-chips').innerHTML=chips.map(([k,t])=>`<button class="pchip${cmpFiltro===k?' on':''}" onclick="setCmpFiltro('${k}')">${t}</button>`).join('');
-  const _CM=_cmpMeses();
-  document.getElementById('cmp-info').textContent=`${_CM.length} meses · ${ML(_CM[0])} a ${ML(_CM[_CM.length-1])} · role a tabela para o lado se precisar`;
-  const stats=_CM.map(m=>{
+function _statsMes(m){
     const days=getDays(new Set([m]));
     const res=getRes(new Set([m]));
     if(!days.length)return null;
@@ -2376,20 +2374,8 @@ function renderComparativo(){
     const _efMapCmp={}; [...ALL_MONTHS].forEach(mm=>{(EFIC_OP[mm]||[]).forEach(e=>{if(!_efMapCmp[e.operador])_efMapCmp[e.operador]=e.meta;});});
     const ops={};Object.entries(opS).forEach(([op,v])=>{const _meta=_efMapCmp[op]||1500; const _avg=v.p/v.dates.size; ops[op]={p:v.p,r:v.r,pct:v.p>0?v.r/v.p:0,days:v.dates.size,avg:_avg,ef:_avg>0?_avg/_meta:0,meta:_meta};});
     return{m,days:days.length,totKg,totCx,totTp,avgEf,totVal,avgRes,totRK,bp,ops,avgDay:totKg/days.length};
-  }).filter(Boolean);
-
-  if(!stats.length)return;
-
-  // Timeline strip
-  const maxKg=Math.max(...stats.map(s=>s.totKg));
-  document.getElementById('tl-strip').innerHTML=stats.map(s=>`<div class="tlcrd">
-    <div class="tlcrd-name" style="color:${MCOL[s.m]}">${ML(s.m)}</div>
-    <div class="tlcrd-val">${f(s.totKg/1000,1)}t</div>
-    <div class="tlcrd-sub">${s.days} dias · Efic. ${fp(s.avgEf)}</div>
-    <div class="tlbar" style="background:${MCOL[s.m]};width:${Math.round(s.totKg/maxKg*100)}%"></div>
-  </div>`).join('');
-
-  // Tabela geral
+}
+function _tabIndicadores(tc,stats){
   const metrics=[
     {k:'days',l:'Dias Trabalhados',fmt:v=>v,up:true},
     {k:'totCx',l:'Total CX',fmt:v=>f(v),up:true},
@@ -2401,7 +2387,6 @@ function renderComparativo(){
     {k:'avgRes',l:'% Resíduo',fmt:v=>fp(v),up:false},
     {k:'totRK',l:'Resíduo Total kg',fmt:v=>f(v,0),up:false},
   ];
-  const tc=document.getElementById('tbl-cmp');
   tc.querySelector('thead').innerHTML=`<tr><th>Indicador</th>${stats.map(s=>`<th class="r" style="color:${MCOL[s.m]}">${ML(s.m)}</th>`).join('')}<th class="r">Δ Últ×Ant</th></tr>`;
   tc.querySelector('tbody').innerHTML=metrics.map(mt=>{
     const vals=stats.map(s=>s[mt.k]);
@@ -2419,6 +2404,36 @@ function renderComparativo(){
       <td class="n ${dCls}">${dSign}${Math.abs(delta).toFixed(1)}%</td>
     </tr>`;
   }).join('');
+
+}
+let cmpFiltro='u12';
+function setCmpFiltro(k){cmpFiltro=k;renderComparativo();}
+function _cmpMeses(){
+  if(cmpFiltro==='u12') return ALL_MONTHS.slice(-12);
+  if(cmpFiltro==='tudo') return [...ALL_MONTHS];
+  return ALL_MONTHS.filter(m=>_myr(m)===cmpFiltro);
+}
+function renderComparativo(){
+  const anos=[...new Set(ALL_MONTHS.map(_myr))].reverse();
+  const chips=[['u12','Últimos 12 meses'],...anos.map(y=>[y,'20'+y]),...(ALL_MONTHS.length>12?[['tudo','Todos']]:[])];
+  document.getElementById('cmp-chips').innerHTML=chips.map(([k,t])=>`<button class="pchip${cmpFiltro===k?' on':''}" onclick="setCmpFiltro('${k}')">${t}</button>`).join('');
+  const _CM=_cmpMeses();
+  document.getElementById('cmp-info').textContent=`${_CM.length} meses · ${ML(_CM[0])} a ${ML(_CM[_CM.length-1])} · role a tabela para o lado se precisar`;
+  const stats=_CM.map(_statsMes).filter(Boolean);
+
+  if(!stats.length)return;
+
+  // Timeline strip
+  const maxKg=Math.max(...stats.map(s=>s.totKg));
+  document.getElementById('tl-strip').innerHTML=stats.map(s=>`<div class="tlcrd">
+    <div class="tlcrd-name" style="color:${MCOL[s.m]}">${ML(s.m)}</div>
+    <div class="tlcrd-val">${f(s.totKg/1000,1)}t</div>
+    <div class="tlcrd-sub">${s.days} dias · Efic. ${fp(s.avgEf)}</div>
+    <div class="tlbar" style="background:${MCOL[s.m]};width:${Math.round(s.totKg/maxKg*100)}%"></div>
+  </div>`).join('');
+
+  // Tabela geral
+  _tabIndicadores(document.getElementById('tbl-cmp'),stats);
 
   // Prod por produto x mês
   const actP=PRODUCTS.filter(p=>stats.some(s=>s.bp[p]?.cx>0));
