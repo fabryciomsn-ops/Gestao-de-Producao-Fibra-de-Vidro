@@ -122,6 +122,7 @@ nav button.on{color:var(--acc)}
   <div class="hrow">
     <div class="brand">Mult<b>CAIXA</b></div>
     <span class="sync" id="sync">—</span>
+    <a href="multcaixa_gestao_fibra.html" class="sync" style="text-decoration:none;color:var(--acc)">📊 Gestão</a>
     <div class="who"><span id="uname"></span><br><button onclick="sair()">sair</button></div>
   </div>
   <div class="drow">
@@ -207,14 +208,15 @@ nav button.on{color:var(--acc)}
 
 <script>
 const API='https://script.google.com/macros/s/AKfycbz0mnSklDanfYIKW3rB2KT0nAsua8BDZF-wZ0MCdR5thb5jeVeH_GDAYLArrdJIUlMa/exec';
-const CFG_PADRAO={"operadores": ["PEDRO", "ANTONIO J", "EMERSON", "DAVI"], "pesos": {"250F": {"cx": 5.0, "tp": 2.0}, "310F": {"cx": 5.5, "tp": 2.5}, "500F": {"cx": 8.5, "tp": 3.5}, "1000F": {"cx": 13.5, "tp": 5.0}, "1500F": {"cx": 18.0, "tp": 8.0}, "2000F": {"cx": 24.0, "tp": 9.0}, "3000F": {"cx": 34.0, "tp": 11.0}, "5000F": {"cx": 60.0, "tp": 15.0}, "10000F": {"cx": 125.0, "tp": 28.0}, "15000F": {"cx": 170.0, "tp": 36.0}, "20000F": {"cx": 280.0, "tp": 40.0}}, "motivos": [], "jornada": {"seg_qui": 9.0, "sex": 8.0, "fds": 8.0}, "maquinas": [], "compressores": [{"nome": "Atlas Copco 15 HP", "ultimo": {"data": "2026-11-27", "horimetro": 21259}}, {"nome": "Schulz SRP15 (15 HP) Fibra", "ultimo": {"data": "2026-11-27", "horimetro": 2058}}, {"nome": "Schulz SRP20 (20 HP)", "ultimo": {"data": "2026-11-27", "horimetro": 8730}}, {"nome": "Schulz SRP15 (15 HP) Especiais", "ultimo": {"data": "2026-11-27", "horimetro": 19336}}]};   // listas embutidas (o app atualiza pelo servidor quando tem sinal)
+const CFG_PADRAO={"operadores": ["PEDRO", "ANTONIO J", "EMERSON", "DAVI"], "pesos": {"250F": {"cx": 5.0, "tp": 2.0}, "310F": {"cx": 5.5, "tp": 2.5}, "500F": {"cx": 8.5, "tp": 3.5}, "1000F": {"cx": 13.5, "tp": 5.0}, "1500F": {"cx": 18.0, "tp": 8.0}, "2000F": {"cx": 24.0, "tp": 9.0}, "3000F": {"cx": 34.0, "tp": 11.0}, "5000F": {"cx": 60.0, "tp": 15.0}, "10000F": {"cx": 125.0, "tp": 28.0}, "15000F": {"cx": 170.0, "tp": 36.0}, "20000F": {"cx": 280.0, "tp": 40.0}}, "motivos": [{"m": "Falta de matéria-prima", "tipo": "Não planejada"}, {"m": "Manutenção corretiva – equipamento", "tipo": "Não planejada"}, {"m": "Manutenção – molde", "tipo": "Não planejada"}, {"m": "Falta de ar comprimido / compressor", "tipo": "Não planejada"}, {"m": "Falta de energia", "tipo": "Não planejada"}, {"m": "Falta de operador / ausência", "tipo": "Não planejada"}, {"m": "Setup / troca de molde", "tipo": "Não planejada"}, {"m": "Aguardando cura / desmoldagem", "tipo": "Não planejada"}, {"m": "Aguardando liberação (qualidade/pedido)", "tipo": "Não planejada"}, {"m": "Limpeza / organização", "tipo": "Não planejada"}, {"m": "Reunião / treinamento", "tipo": "Planejada"}, {"m": "Manutenção preventiva programada", "tipo": "Planejada"}, {"m": "Outros (descrever na observação)", "tipo": "Não planejada"}], "jornada": {"seg_qui": 9.0, "sex": 8.0, "fds": 8.0}, "maquinas": [], "compressores": [{"nome": "Atlas Copco 15 HP", "ultimo": {"data": "2026-11-27", "horimetro": 21259}}, {"nome": "Schulz SRP15 (15 HP) Fibra", "ultimo": {"data": "2026-11-27", "horimetro": 2058}}, {"nome": "Schulz SRP20 (20 HP)", "ultimo": {"data": "2026-11-27", "horimetro": 8730}}, {"nome": "Schulz SRP15 (15 HP) Especiais", "ultimo": {"data": "2026-11-27", "horimetro": 19336}}]};   // listas embutidas (o app atualiza pelo servidor quando tem sinal)
 const MODELOS=['250F','310F','500F','1000F','1500F','2000F','3000F','5000F','10000F','15000F','20000F'];
 const ML=m=>m.replace('F','')+' L';
 const DEFEITOS=['Bolha no Beiral','Bolha na Lateral','Bolha no Fundo','Quebrada no Beiral','Quebrada na Lateral','Quebrada no Fundo','Furada na Lateral','Furada no Fundo','Falha Catalisador','Defeito Gel Interno','Defeito Gel Externo','Outros'];
 const LS={get:(k,d)=>{try{const v=localStorage.getItem('ap_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set:(k,v)=>{try{localStorage.setItem('ap_'+k,JSON.stringify(v));}catch(e){}}};
 let PIN=LS.get('pin',''), USER=LS.get('user',''), CFG=LS.get('cfg',CFG_PADRAO), HIST=LS.get('hist',[]), FILA=LS.get('fila',[]);
 let DATA='', ncTipo='Caixa', paOp='TODOS', HIST_OK=false, SUJO={prod:false,maq:false,comp:false};
-const mergeCfg=c=>Object.assign({},CFG_PADRAO,(c&&c.producao)||{},(c&&c.manutencao)||{});
+const _semVazios=o=>Object.fromEntries(Object.entries(o||{}).filter(([k,v])=>!(Array.isArray(v)&&!v.length)&&!(v&&typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length)));
+const mergeCfg=c=>Object.assign({},CFG_PADRAO,_semVazios(c&&c.producao),_semVazios(c&&c.manutencao));
 const $=id=>document.getElementById(id);
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():'x'+Date.now().toString(36)+Math.random().toString(36).slice(2));
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:0;};
@@ -413,7 +415,7 @@ function addPesagem(){
 function renderPar(){
   const ops=['TODOS',...(CFG.operadores||[])];
   $('pa-op').innerHTML=ops.map(o=>`<button class="chip ${paOp===o?'on':''}" onclick="paOp='${o}';renderPar()">${o==='TODOS'?'Setor todo':o}</button>`).join('');
-  if(!$('pa-mot').options.length)$('pa-mot').innerHTML=(CFG.motivos||[]).map(m=>`<option value="${m.m}">${m.m}${m.tipo==='Planejada'?' (planejada)':''}</option>`).join('');
+  if($('pa-mot').options.length!==(CFG.motivos||[]).length)$('pa-mot').innerHTML=(CFG.motivos||[]).map(m=>`<option value="${m.m}">${m.m}${m.tipo==='Planejada'?' (planejada)':''}</option>`).join('');
   const dia=diaMin(DATA);
   $('pa-rap').innerHTML=[15,30,60,120].map(n=>`<button class="chip" onclick="$('pa-min').value=${n}">${n<60?n+' min':n/60+' h'}</button>`).join('')+`<button class="chip" onclick="$('pa-min').value=${dia}">Dia todo</button>`;
   const l=itensDoDia('parada');
