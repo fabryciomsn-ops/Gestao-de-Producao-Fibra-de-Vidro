@@ -142,13 +142,6 @@ nav button.on{color:var(--acc)}
     <div id="ops"></div>
   </div>
   <div class="card">
-    <div class="ct">Consumo do dia</div>
-    <div class="g2">
-      <div><div class="lbl">Resina (tambores)</div><input type="number" inputmode="decimal" id="resina" placeholder="0" oninput="SUJO.prod=true"></div>
-      <div><div class="lbl">Roving (kg)</div><input type="number" inputmode="decimal" id="roving" placeholder="0" oninput="SUJO.prod=true"></div>
-    </div>
-  </div>
-  <div class="card">
     <div class="ct">Pesagens <small>peças pesadas no dia</small></div>
     <div class="g3">
       <div><div class="lbl">Modelo</div><select id="pe-mod" onchange="renderPes()"></select></div>
@@ -164,6 +157,26 @@ nav button.on{color:var(--acc)}
     <div class="res" id="resumo"></div>
     <button class="btn" id="b-prod" onclick="enviarProducao()">Enviar produção do dia</button>
     <div class="muted" style="margin-top:8px;text-align:center" id="prod-status"></div>
+  </div>
+  <div class="card">
+    <div class="ct">Não conformidade <small>peça com defeito</small></div>
+    <div class="g2">
+      <div><div class="lbl">Peça</div><div class="chips" id="nc-tipo"></div></div>
+      <div><div class="lbl">Modelo</div><select id="nc-mod"></select></div>
+    </div>
+    <div class="lbl">Defeito</div><select id="nc-def"></select>
+    <div class="g2">
+      <div><div class="lbl">Quantidade</div><input type="number" inputmode="numeric" id="nc-qt" value="1"></div>
+      <div><div class="lbl">Operador</div><select id="nc-op"></select></div>
+    </div>
+    <button class="btn sec" onclick="enviarNC()">Lançar não conformidade</button>
+    <div id="nc-lista" style="margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <div class="ct">Foto da folha assinada <small>Resumo Geral de Produção</small></div>
+    <label class="btn sec" style="text-align:center;cursor:pointer">📷 Tirar foto da folha
+      <input type="file" accept="image/*" capture="environment" style="display:none" onchange="addFoto(this)"></label>
+    <div id="foto-lista" style="margin-top:8px"></div>
   </div>
 </section>
 
@@ -208,10 +221,11 @@ nav button.on{color:var(--acc)}
 
 <script>
 const API='https://script.google.com/macros/s/AKfycbz0mnSklDanfYIKW3rB2KT0nAsua8BDZF-wZ0MCdR5thb5jeVeH_GDAYLArrdJIUlMa/exec';
-const CFG_PADRAO={"operadores": [], "pesos": {"250F": {"cx": 5.0, "tp": 2.0}, "310F": {"cx": 5.5, "tp": 2.5}, "500F": {"cx": 8.5, "tp": 3.5}, "1000F": {"cx": 13.5, "tp": 5.0}, "1500F": {"cx": 18.0, "tp": 8.0}, "2000F": {"cx": 24.0, "tp": 9.0}, "3000F": {"cx": 34.0, "tp": 11.0}, "5000F": {"cx": 60.0, "tp": 15.0}, "10000F": {"cx": 125.0, "tp": 28.0}, "15000F": {"cx": 170.0, "tp": 36.0}, "20000F": {"cx": 280.0, "tp": 40.0}}, "motivos": [{"m": "Falta de matéria-prima", "tipo": "Não planejada"}, {"m": "Manutenção corretiva – equipamento", "tipo": "Não planejada"}, {"m": "Manutenção – molde", "tipo": "Não planejada"}, {"m": "Falta de ar comprimido / compressor", "tipo": "Não planejada"}, {"m": "Falta de energia", "tipo": "Não planejada"}, {"m": "Falta de operador / ausência", "tipo": "Não planejada"}, {"m": "Setup / troca de molde", "tipo": "Não planejada"}, {"m": "Aguardando cura / desmoldagem", "tipo": "Não planejada"}, {"m": "Aguardando liberação (qualidade/pedido)", "tipo": "Não planejada"}, {"m": "Limpeza / organização", "tipo": "Não planejada"}, {"m": "Reunião / treinamento", "tipo": "Planejada"}, {"m": "Manutenção preventiva programada", "tipo": "Planejada"}, {"m": "Outros (descrever na observação)", "tipo": "Não planejada"}], "jornada": {"seg_qui": 9.0, "sex": 8.0, "fds": 8.0}, "maquinas": [], "compressores": [{"nome": "Atlas Copco 15 HP", "ultimo": {"data": "2026-11-27", "horimetro": 21259}}, {"nome": "Schulz SRP15 (15 HP) Fibra", "ultimo": {"data": "2026-11-27", "horimetro": 2058}}, {"nome": "Schulz SRP20 (20 HP)", "ultimo": {"data": "2026-11-27", "horimetro": 8730}}, {"nome": "Schulz SRP15 (15 HP) Especiais", "ultimo": {"data": "2026-11-27", "horimetro": 19336}}]};   // listas embutidas (o app atualiza pelo servidor quando tem sinal)
+const CFG_PADRAO={"operadores": ["PEDRO", "ANTONIO J", "EMERSON", "DAVI"], "pesos": {"250F": {"cx": 5.0, "tp": 2.0}, "310F": {"cx": 5.5, "tp": 2.5}, "500F": {"cx": 8.5, "tp": 3.5}, "1000F": {"cx": 13.5, "tp": 5.0}, "1500F": {"cx": 18.0, "tp": 8.0}, "2000F": {"cx": 24.0, "tp": 9.0}, "3000F": {"cx": 34.0, "tp": 11.0}, "5000F": {"cx": 60.0, "tp": 15.0}, "10000F": {"cx": 125.0, "tp": 28.0}, "15000F": {"cx": 170.0, "tp": 36.0}, "20000F": {"cx": 280.0, "tp": 40.0}}, "motivos": [{"m": "Falta de matéria-prima", "tipo": "Não planejada"}, {"m": "Manutenção corretiva – equipamento", "tipo": "Não planejada"}, {"m": "Manutenção – molde", "tipo": "Não planejada"}, {"m": "Falta de ar comprimido / compressor", "tipo": "Não planejada"}, {"m": "Falta de energia", "tipo": "Não planejada"}, {"m": "Falta de operador / ausência", "tipo": "Não planejada"}, {"m": "Setup / troca de molde", "tipo": "Não planejada"}, {"m": "Aguardando cura / desmoldagem", "tipo": "Não planejada"}, {"m": "Aguardando liberação (qualidade/pedido)", "tipo": "Não planejada"}, {"m": "Limpeza / organização", "tipo": "Não planejada"}, {"m": "Reunião / treinamento", "tipo": "Planejada"}, {"m": "Manutenção preventiva programada", "tipo": "Planejada"}, {"m": "Outros (descrever na observação)", "tipo": "Não planejada"}], "jornada": {"seg_qui": 9.0, "sex": 8.0, "fds": 8.0}, "maquinas": [], "compressores": [{"nome": "Atlas Copco 15 HP", "ultimo": {"data": "2026-11-27", "horimetro": 21259}}, {"nome": "Schulz SRP15 (15 HP) Fibra", "ultimo": {"data": "2026-11-27", "horimetro": 2058}}, {"nome": "Schulz SRP20 (20 HP)", "ultimo": {"data": "2026-11-27", "horimetro": 8730}}, {"nome": "Schulz SRP15 (15 HP) Especiais", "ultimo": {"data": "2026-11-27", "horimetro": 19336}}]};   // listas embutidas (o app atualiza pelo servidor quando tem sinal)
 const MODELOS=['250F','310F','500F','1000F','1500F','2000F','3000F','5000F','10000F','15000F','20000F'];
 const ML=m=>m.replace('F','')+' L';
-const DEFEITOS=['Bolha no Beiral','Bolha na Lateral','Bolha no Fundo','Quebrada no Beiral','Quebrada na Lateral','Quebrada no Fundo','Furada na Lateral','Furada no Fundo','Falha Catalisador','Defeito Gel Interno','Defeito Gel Externo','Outros'];
+const DEFEITOS=['Furada na Lateral','Furada no Fundo','Quebrada na Lateral','Quebrada no Fundo','Quebrada no Beiral','Bolha no Beiral','Bolha na Lateral','Bolha no Fundo','Falha Catalisador','Defeito Gel Interno','Defeito Gel Externo','Outros'];
+const COD_NC={'Furada na Lateral':'FL','Furada no Fundo':'FF','Quebrada na Lateral':'QL','Quebrada no Fundo':'QF','Quebrada no Beiral':'QB','Bolha no Beiral':'BB','Bolha na Lateral':'BL','Bolha no Fundo':'BF','Falha Catalisador':'FC','Defeito Gel Interno':'GI','Defeito Gel Externo':'GE','Outros':'O'};
 const LS={get:(k,d)=>{try{const v=localStorage.getItem('ap_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set:(k,v)=>{try{localStorage.setItem('ap_'+k,JSON.stringify(v));}catch(e){}}};
 let PIN=LS.get('pin',''), USER=LS.get('user',''), CFG=LS.get('cfg',CFG_PADRAO), HIST=LS.get('hist',[]), FILA=LS.get('fila',[]);
 let DATA='', ncTipo='Caixa', paOp='TODOS', HIST_OK=false, SUJO={prod:false,maq:false,comp:false};
@@ -296,7 +310,12 @@ let _enviando=false;
 async function descarregar(msgOk){
   if(_enviando||!FILA.length)return;_enviando=true;
   try{
-    const lote=FILA.slice(0,40);
+    for(const fo of FILA.filter(f=>f.tipo==='foto')){
+      const rf=await apiPost({acao:'foto',pin:PIN,id:fo.id,data:fo.data,nome:fo.dados.nome,kb:fo.dados.kb,b64:fo.b64});
+      if(rf.ok){FILA=FILA.filter(f=>f.id!==fo.id);LS.set('fila',FILA);} else {toast(rf.erro||'Erro ao enviar foto','er');break;}
+    }
+    const lote=FILA.filter(f=>f.tipo!=='foto').slice(0,40);
+    if(!lote.length){_enviando=false;atualizaSync();toast(msgOk||'Enviado ✓','ok');await carregarHistorico(true,true);renderTudo();return;}
     const r=await apiPost({acao:'lancar',pin:PIN,itens:lote.map(({id,tipo,data,dados})=>({id,tipo,data,dados}))});
     if(!r.ok){toast(r.erro||'Erro ao enviar','er');}
     else{
@@ -343,10 +362,9 @@ function pesoKg(m,t){const p=(CFG.pesos||{})[m];return p?(t==='cx'?p.cx:p.tp)||0
 function opKg(o){const d=PROD[o]||{};return MODELOS.reduce((a,m)=>a+num(d.cx?.[m])*pesoKg(m,'cx')+num(d.tp?.[m])*pesoKg(m,'tp'),0);}
 function carregaProd(){
   const u=ultimo('producao');PROD={};
-  (CFG.operadores||[]).forEach(o=>PROD[o]={cx:{},tp:{},reb:'',piso:''});
-  if(u){(u.dados.ops||[]).forEach(x=>{PROD[x.op]={cx:{...x.cx},tp:{...x.tp},reb:x.reb??'',piso:x.piso??''};});
-    $('resina').value=u.dados.resina_tb??'';$('roving').value=u.dados.roving_kg??'';}
-  else{$('resina').value='';$('roving').value='';}
+  (CFG.operadores||[]).forEach(o=>PROD[o]={cx:{},tp:{},reb:'',piso:'',lam:''});
+  if(u){(u.dados.ops||[]).forEach(x=>{PROD[x.op]={cx:{...x.cx},tp:{...x.tp},reb:x.reb??'',piso:x.piso??'',lam:x.lam||''};});
+  }
   PES=u&&u.dados.pesagens?u.dados.pesagens.map(x=>({...x})):[];
   const av=$('prod-aviso');
   if(u){av.style.display='block';av.innerHTML=`<div class="muted">Produção de ${fdata(DATA)} já lançada por ${u.usuario||USER} ${tagSt(u)}. Se mudar algo e enviar de novo, <b>substitui</b> o lançamento anterior.</div>`;}
@@ -367,6 +385,7 @@ function renderOps(){
           <div><div class="lbl">Rebarba (kg)</div><input type="number" inputmode="decimal" value="${d.reb}" oninput="SUJO.prod=true;PROD['${o}'].reb=this.value;updOp('${o}')"></div>
           <div><div class="lbl">Piso (kg)</div><input type="number" inputmode="decimal" value="${d.piso}" oninput="SUJO.prod=true;PROD['${o}'].piso=this.value;updOp('${o}')"></div>
         </div>
+        <div class="lbl">Laminadores</div><input value="${esc(d.lam||'')}" placeholder="ex.: Mauro, F. Souza" oninput="SUJO.prod=true;PROD['${o}'].lam=this.value">
       </div></div>`;}).join('')||'<div class="empty">Sem operadores na configuração</div>';
   resumo();
 }
@@ -387,14 +406,14 @@ function resumo(){
 function enviarProducao(){
   const ops=Object.keys(PROD).map(o=>{const d=PROD[o];const cx={},tp={};
     MODELOS.forEach(m=>{if(num(d.cx[m]))cx[m]=num(d.cx[m]);if(num(d.tp[m]))tp[m]=num(d.tp[m]);});
-    return {op:o,cx,tp,reb:num(d.reb),piso:num(d.piso)};}).filter(x=>Object.keys(x.cx).length||Object.keys(x.tp).length||x.reb||x.piso);
+    return {op:o,cx,tp,reb:num(d.reb),piso:num(d.piso),lam:String(d.lam||'').trim()};}).filter(x=>Object.keys(x.cx).length||Object.keys(x.tp).length||x.reb||x.piso);
   if(!ops.length){toast('Nenhuma peça lançada','er');return;}
   const sem=ops.filter(x=>(Object.keys(x.cx).length||Object.keys(x.tp).length)&&!x.reb&&!x.piso).map(x=>x.op);
   if(sem.length&&!confirm(`Sem resíduo (rebarba/piso) para: ${sem.join(', ')}. Enviar assim mesmo?`))return;
   const d=new Date(DATA+'T12:00');
   if(d.getDay()===0||d.getDay()===6){if(!confirm(`${fdata(DATA)} é ${DS[d.getDay()]}. Confirma produção extra nesse dia?`))return;}
   SUJO.prod=false;
-  enviar([{id:uid(),tipo:'producao',data:DATA,dados:{ops,resina_tb:num($('resina').value)||null,roving_kg:num($('roving').value)||null,pesagens:PES}}],'Produção enviada ✓');
+  enviar([{id:uid(),tipo:'producao',data:DATA,dados:{ops,pesagens:PES}}],'Produção enviada ✓');
 }
 // Pesagens
 let peTipo='cx', PES=[];
@@ -410,6 +429,38 @@ function addPesagem(){
   const m=$('pe-mod').value,pp=pesoKg(m,peTipo);
   if(pp&&Math.abs(kg-pp)/pp>0.5&&!confirm(`${fmt(kg,2)} kg está muito longe do padrão (${fmt(pp,1)} kg). Confirma?`))return;
   PES.push({modelo:m,tipo:peTipo,peso:kg});SUJO.prod=true;$('pe-kg').value='';renderPes();
+}
+// NC
+function renderNC(){
+  $('nc-tipo').innerHTML=['Caixa','Tampa'].map(t=>`<button class="chip ${ncTipo===t?'on':''}" onclick="ncTipo='${t}';renderNC()">${t}</button>`).join('');
+  if(!$('nc-mod').options.length)$('nc-mod').innerHTML=MODELOS.map(m=>`<option value="${m}">${ML(m)}</option>`).join('');
+  if(!$('nc-def').options.length)$('nc-def').innerHTML=DEFEITOS.map(d=>`<option value="${d}">${COD_NC[d]} — ${d}</option>`).join('');
+  const ops=CFG.operadores||[];const atual=$('nc-op').value;
+  $('nc-op').innerHTML='<option value="">—</option>'+ops.map(o=>`<option ${o===atual?'selected':''}>${o}</option>`).join('');
+  const l=itensDoDia('nc');
+  $('nc-lista').innerHTML=l.map(x=>`<div class="it"><div class="tx">${x.dados.qtde}× ${x.dados.produto} — ${x.dados.defeito}<small>${x.dados.operador||'sem operador'} ${tagSt(x)}</small></div>${x.importado_em?'':`<button class="del" onclick="cancelar('${x.id}')">apagar</button>`}</div>`).join('');
+}
+function enviarNC(){
+  const q=Math.round(num($('nc-qt').value));if(q<1){toast('Quantidade inválida','er');return;}
+  const m=$('nc-mod').value;
+  enviar([{id:uid(),tipo:'nc',data:DATA,dados:{produto:`${ncTipo} ${m.replace('F','')}L`,tipo_prd:ncTipo==='Caixa'?'CX':'TP',modelo:m,defeito:$('nc-def').value,qtde:q,operador:$('nc-op').value}}],'NC lançada ✓');
+  $('nc-qt').value=1;
+}
+
+// Foto da folha
+function addFoto(inp){
+  const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+  const img=new Image(),url=URL.createObjectURL(f);
+  img.onload=()=>{const M=1800,k=Math.min(1,M/Math.max(img.width,img.height));
+    const cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);
+    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
+    const b64=cv.toDataURL('image/jpeg',0.72).split(',')[1];
+    enviar([{id:uid(),tipo:'foto',data:DATA,dados:{nome:`folha_${DATA}.jpg`,kb:Math.round(b64.length*0.75/1024)},b64}],'Foto enviada ✓');};
+  img.onerror=()=>toast('Não consegui ler a foto','er');img.src=url;
+}
+function renderFotos(){
+  const l=itensDoDia('foto');
+  $('foto-lista').innerHTML=l.length?l.map(x=>`<div class="it"><div class="tx">📄 ${x.dados.nome}<small>${x.dados.kb||''} KB · ${x.usuario||''} ${tagSt(x)}</small></div>${x.importado_em?'':`<button class="del" onclick="cancelar('${x.id}')">apagar</button>`}</div>`).join(''):'<div class="empty" style="padding:8px">Nenhuma foto neste dia</div>';
 }
 // ── PARADAS ──
 function renderPar(){
@@ -477,11 +528,12 @@ function enviarCompressores(){
 }
 
 // ── HISTÓRICO ──
-const TIPO={producao:'🏭 Produção',parada:'⏱️ Parada',nc:'⚠️ NC',maquina:'🔧 Máquina',compressor:'🌀 Compressor'};
+const TIPO={foto:'📷 Foto da folha',producao:'🏭 Produção',parada:'⏱️ Parada',nc:'⚠️ NC',maquina:'🔧 Máquina',compressor:'🌀 Compressor'};
 function resumoItem(x){const d=x.dados||{};
   if(x.tipo==='producao'){let kg=0,pc=0;(d.ops||[]).forEach(o=>MODELOS.forEach(m=>{pc+=num(o.cx?.[m])+num(o.tp?.[m]);kg+=num(o.cx?.[m])*pesoKg(m,'cx')+num(o.tp?.[m])*pesoKg(m,'tp');}));return `${(d.ops||[]).length} operadores · ${pc} peças · ${fmt(kg)} kg${(d.pesagens||[]).length?' · '+d.pesagens.length+' pesagens':''}`;}
   if(x.tipo==='parada')return `${d.op==='TODOS'?'Setor todo':d.op} · ${d.min} min · ${d.motivo}`;
   if(x.tipo==='nc')return `${d.qtde}× ${d.produto} · ${d.defeito}`;
+  if(x.tipo==='foto')return d.nome||'';
   if(x.tipo==='maquina')return `${d.maquina} · ${d.ok?'OK':d.problema}`;
   if(x.tipo==='compressor')return `${d.compressor} · ${d.horimetro!=null?fmt(d.horimetro)+' h':''}${d.servico?' · '+d.servico:''}`;
   return '';}
@@ -499,7 +551,7 @@ function renderHist(){
 function renderTudo(forcar){
   if(!DATA)return;
   if(forcar)SUJO={prod:false,maq:false,comp:false};
-  if(!SUJO.prod)carregaProd();renderOps();renderPes();renderPar();
+  if(!SUJO.prod)carregaProd();renderOps();renderPes();renderNC();renderFotos();renderPar();
   if(!SUJO.comp)carregaComp();renderComp();
   if($('t-his').classList.contains('on'))renderHist();
 }
