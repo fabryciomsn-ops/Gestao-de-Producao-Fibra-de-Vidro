@@ -67,6 +67,10 @@ main{padding:12px;max-width:720px;margin:0 auto}
 .stp.has{border-color:var(--acc);background:rgba(227,179,65,.08)}
 .res{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
 .res div{background:var(--sur2);border-radius:10px;padding:8px;text-align:center}
+.mix{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+.mix th{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;font-weight:600;text-align:right;padding:4px 6px}
+.mix td{text-align:right;padding:7px 6px;border-top:1px solid var(--brd)}.mix td:first-child,.mix th:first-child{text-align:left}
+.mix tr.tt td{font-weight:800;border-top:2px solid var(--acc)}.mix small{color:var(--txt3);font-size:11px}
 .res b{display:block;font-size:17px}.res span{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px}
 /* listas */
 .it{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(34,64,110,.6)}
@@ -105,6 +109,16 @@ nav button.on{color:var(--acc)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);opacity:0;transition:.25s;background:#13284d;border:1px solid var(--brd);padding:12px 16px;border-radius:12px;z-index:60;max-width:90%;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #toast.ok{border-color:var(--grn)}#toast.er{border-color:var(--red)}
+#conf{position:fixed;inset:0;background:rgba(3,8,20,.78);z-index:70;display:none;align-items:flex-end;justify-content:center}
+#conf.on{display:flex}
+#conf .cx{background:var(--sur);border:1px solid var(--brd);border-radius:18px 18px 0 0;width:100%;max-width:560px;max-height:86vh;overflow:auto;padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
+#conf h3{font-size:17px;margin-bottom:4px}
+#conf .av{display:flex;gap:10px;padding:10px 12px;border-radius:10px;margin-top:8px;font-size:14px;line-height:1.35;background:rgba(242,204,96,.1);border:1px solid rgba(242,204,96,.35)}
+#conf .av.e{background:rgba(255,92,122,.1);border-color:rgba(255,92,122,.45)}
+#conf .av small{display:block;color:var(--txt2);font-size:12px;margin-top:2px}
+#conf .bt{display:flex;gap:10px;margin-top:16px}#conf .bt button{flex:1}
+.limpar{display:block;margin:10px auto 0;color:var(--txt3);font-size:13px;text-decoration:underline}
+.dhj{font-size:12px;padding:6px 9px;border-radius:8px;background:var(--sur2);border:1px solid var(--brd);color:var(--acc);white-space:nowrap}
 .empty{text-align:center;color:var(--txt3);padding:18px 0;font-size:14px}
 </style>
 </head>
@@ -130,8 +144,16 @@ nav button.on{color:var(--acc)}
     <input type="date" id="data" onchange="setData(this.value)">
     <button class="dnav" onclick="mudaDia(1)">›</button>
     <span class="dlbl" id="dlbl"></span>
+    <button class="dhj" id="b-hoje" onclick="setData(iso(new Date()))" style="display:none">hoje</button>
   </div>
 </header>
+
+<div id="conf"><div class="cx">
+  <h3 id="conf-t">Confira antes de enviar</h3>
+  <div class="muted" id="conf-s"></div>
+  <div id="conf-l"></div>
+  <div class="bt"><button class="btn sec" onclick="confFecha(false)">Voltar e corrigir</button><button class="btn" id="conf-ok" onclick="confFecha(true)">Conferi, está correto</button></div>
+</div></div>
 
 <main>
 <!-- ═══ PRODUÇÃO ═══ -->
@@ -172,8 +194,10 @@ nav button.on{color:var(--acc)}
   <div class="card">
     <div class="ct">Resumo do dia</div>
     <div class="res" id="resumo"></div>
+    <div id="mixdia"></div>
     <button class="btn" id="b-prod" onclick="enviarProducao()">Enviar produção do dia</button>
     <div class="muted" style="margin-top:8px;text-align:center" id="prod-status"></div>
+    <button class="limpar" onclick="limpar('prod')">🧹 Limpar o que foi digitado</button>
   </div>
   <div class="card">
     <div class="ct">Não conformidade <small>peça com defeito</small></div>
@@ -208,6 +232,7 @@ nav button.on{color:var(--acc)}
     <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="number" inputmode="numeric" id="pa-min" placeholder="minutos"><span class="muted">min</span></div>
     <div class="lbl">Observação</div><input id="pa-obs" placeholder="opcional (ex.: qual molde, qual peça)">
     <button class="btn" onclick="enviarParada()">Lançar parada</button>
+    <button class="limpar" onclick="limpar('par')">🧹 Limpar</button>
   </div>
   <div class="card"><div class="ct">Paradas do dia</div><div id="pa-lista"></div></div>
 </section>
@@ -218,6 +243,7 @@ nav button.on{color:var(--acc)}
     <div class="ct">Compressores · horímetro</div>
     <div id="comps"></div>
     <button class="btn" onclick="enviarCompressores()">Enviar horímetros</button>
+    <button class="limpar" onclick="limpar('comp')">🧹 Limpar o que foi digitado</button>
   </div>
 </section>
 
@@ -248,6 +274,7 @@ nav button.on{color:var(--acc)}
     <div id="mn-oee-op" class="chips" style="margin-top:6px;display:none"></div>
     <div class="card" style="background:var(--sur2);margin:12px 0 0;padding:10px 12px"><div class="muted">Vai para o fichário assim:</div><div id="mn-prev" style="font-size:14px;margin-top:4px"></div></div>
     <button class="btn" onclick="enviarManut()">Lançar no fichário</button>
+    <button class="limpar" onclick="limpar('mnt')">🧹 Limpar</button>
   </div>
   <div class="card"><div class="ct">Lançamentos do dia</div><div id="mn-lista"></div></div>
 </section>
@@ -270,7 +297,7 @@ nav button.on{color:var(--acc)}
 
 <script>
 const API='https://script.google.com/macros/s/AKfycbz0mnSklDanfYIKW3rB2KT0nAsua8BDZF-wZ0MCdR5thb5jeVeH_GDAYLArrdJIUlMa/exec';
-const CFG_PADRAO={"operadores": ["PEDRO", "ANTONIO J", "EMERSON", "DAVI"], "pesos": {"250F": {"cx": 5.0, "tp": 2.0}, "310F": {"cx": 5.5, "tp": 2.5}, "500F": {"cx": 8.5, "tp": 3.5}, "1000F": {"cx": 13.5, "tp": 5.0}, "1500F": {"cx": 18.0, "tp": 8.0}, "2000F": {"cx": 24.0, "tp": 9.0}, "3000F": {"cx": 34.0, "tp": 11.0}, "5000F": {"cx": 60.0, "tp": 15.0}, "10000F": {"cx": 125.0, "tp": 28.0}, "15000F": {"cx": 170.0, "tp": 36.0}, "20000F": {"cx": 280.0, "tp": 40.0}}, "motivos": [{"m": "Falta de matéria-prima", "tipo": "Não planejada"}, {"m": "Manutenção corretiva – equipamento", "tipo": "Não planejada"}, {"m": "Manutenção – molde", "tipo": "Não planejada"}, {"m": "Falta de ar comprimido / compressor", "tipo": "Não planejada"}, {"m": "Falta de energia", "tipo": "Não planejada"}, {"m": "Falta de operador / ausência", "tipo": "Não planejada"}, {"m": "Setup / troca de molde", "tipo": "Não planejada"}, {"m": "Aguardando cura / desmoldagem", "tipo": "Não planejada"}, {"m": "Aguardando liberação (qualidade/pedido)", "tipo": "Não planejada"}, {"m": "Limpeza / organização", "tipo": "Não planejada"}, {"m": "Reunião / treinamento", "tipo": "Planejada"}, {"m": "Manutenção preventiva programada", "tipo": "Planejada"}, {"m": "Outros (descrever na observação)", "tipo": "Não planejada"}], "jornada": {"seg_qui": 9.0, "sex": 8.0, "fds": 8.0}, "maquinas": [{"nome": "Resina 1 - Pedro"}, {"nome": "Resina 2 - Emerson"}, {"nome": "Resina 3 - Antonio José"}, {"nome": "Resina 4 - Davi"}, {"nome": "Gel Coat 1 - PC"}, {"nome": "Gel Coat 2 - Dionísio"}, {"nome": "Gel Coat 3 - Evandro"}], "compressores": [{"nome": "Atlas Copco 15 HP", "ultimo": {"data": "2026-11-27", "horimetro": 21259}, "auto_h": null}, {"nome": "Schulz SRP15 (15 HP) Fibra", "ultimo": {"data": "2026-11-27", "horimetro": 2058}, "auto_h": null}, {"nome": "Schulz SRP20 (20 HP)", "ultimo": {"data": "2026-11-27", "horimetro": 8730}, "auto_h": null}, {"nome": "Schulz SRP15 (15 HP) Especiais", "ultimo": {"data": "2026-11-27", "horimetro": 19336}, "auto_h": 6}], "catalogo": [{"n": "Camisa", "g": "Bomba", "r": 5, "gc": 2}, {"n": "Raspador", "g": "Bomba", "r": 16, "gc": 7}, {"n": "Retentor", "g": "Bomba", "r": 4, "gc": 1}, {"n": "Bucha teflon", "g": "Bomba", "r": 2, "gc": 0}, {"n": "Oring da agulha", "g": "Pistola", "r": 3, "gc": 2}, {"n": "Base da agulha", "g": "Pistola", "r": 1, "gc": 0}, {"n": "Reparo da agulha", "g": "Pistola", "r": 0, "gc": 0}, {"n": "Oring da vareta do MEK", "g": "MEK", "r": 3, "gc": 6}, {"n": "Base da esfera", "g": "Pistola", "r": 3, "gc": 6}, {"n": "Sede da esfera do MEK", "g": "MEK", "r": 1, "gc": 0}, {"n": "Válvula esfera", "g": "Válvulas", "r": 1, "gc": 1}, {"n": "Válvula 5 vias", "g": "Válvulas", "r": 5, "gc": 2}, {"n": "Limite (válvula fim de curso)", "g": "Válvulas", "r": 5, "gc": 2}, {"n": "Válvula de retenção", "g": "Válvulas", "r": 1, "gc": 1}, {"n": "Válvula de segurança do MEK", "g": "MEK", "r": 0, "gc": 0}, {"n": "Válvula do MEK", "g": "MEK", "r": 1, "gc": 2}, {"n": "Regulador do MEK", "g": "MEK", "r": 1, "gc": 1}, {"n": "Bomba do MEK", "g": "MEK", "r": 1, "gc": 1}, {"n": "Mangueira de ar do MEK", "g": "Mangueiras", "r": 4, "gc": 0}, {"n": "Mangueira do MEK", "g": "Mangueiras", "r": 14, "gc": 12}, {"n": "Mangueira de ar", "g": "Mangueiras", "r": 5, "gc": 1}, {"n": "Mangueira de resina", "g": "Mangueiras", "r": 2, "gc": 0}, {"n": "Mangueira de gel", "g": "Mangueiras", "r": 0, "gc": 5}, {"n": "Mangueira do pescador", "g": "Mangueiras", "r": 0, "gc": 2}, {"n": "Tela do pescador", "g": "Filtros", "r": 4, "gc": 3}, {"n": "Filtro de resina", "g": "Filtros", "r": 1, "gc": 0}, {"n": "Turbina do motor", "g": "Motor", "r": 8, "gc": 0}, {"n": "Bucha do bico da pistola", "g": "Pistola", "r": 1, "gc": 0}, {"n": "Anel trava", "g": "Pistola", "r": 2, "gc": 0}, {"n": "Frente / tampa da pistola", "g": "Pistola", "r": 1, "gc": 0}, {"n": "Pistola (completa)", "g": "Pistola", "r": 0, "gc": 2}, {"n": "Porta lâminas", "g": "Pistola", "r": 2, "gc": 0}, {"n": "Aspersor", "g": "Pistola", "r": 0, "gc": 0}, {"n": "Pulmão", "g": "Pneumática", "r": 0, "gc": 1}, {"n": "Batedor do MEK", "g": "MEK", "r": 1, "gc": 0}, {"n": "Oring (outros)", "g": "Pistola", "r": 2, "gc": 2}], "pares": {"Raspador": ["Camisa", "Oring da vareta do MEK", "Mangueira do MEK"], "Oring da vareta do MEK": ["Mangueira do MEK", "Raspador", "Bomba do MEK"], "Mangueira do MEK": ["Oring da vareta do MEK", "Raspador", "Mangueira de gel"], "Mangueira de ar do MEK": ["Mangueira de ar"], "Mangueira de ar": ["Mangueira de ar do MEK", "Mangueira do MEK"], "Válvula 5 vias": ["Limite (válvula fim de curso)"], "Limite (válvula fim de curso)": ["Válvula 5 vias"], "Retentor": ["Raspador"], "Anel trava": ["Oring (outros)"], "Oring (outros)": ["Anel trava"], "Turbina do motor": ["Bucha do bico da pistola"], "Bucha do bico da pistola": ["Turbina do motor"], "Camisa": ["Raspador"], "Bomba do MEK": ["Oring da vareta do MEK"], "Base da agulha": ["Batedor do MEK"], "Batedor do MEK": ["Base da agulha"], "Mangueira de gel": ["Mangueira do pescador", "Base da esfera", "Mangueira do MEK"], "Mangueira do pescador": ["Mangueira de gel"], "Base da esfera": ["Mangueira de gel", "Válvula do MEK", "Oring da agulha"], "Válvula do MEK": ["Base da esfera"], "Oring da agulha": ["Base da esfera"]}, "sintomas": ["Desgaste", "Vazamento", "Entupimento / sujeira", "Furado / quebrado", "Entrada de ar", "Não funciona / falha", "Preventiva"], "acoes": ["Troca", "Manutenção / reparo", "Limpeza", "Ajuste"]};   // listas embutidas (o app atualiza pelo servidor quando tem sinal)
+const CFG_PADRAO={"operadores": ["PEDRO", "ANTONIO J", "EMERSON", "DAVI"], "pesos": {"250F": {"cx": 5.0, "tp": 2.0}, "310F": {"cx": 5.5, "tp": 2.5}, "500F": {"cx": 8.5, "tp": 3.5}, "1000F": {"cx": 13.5, "tp": 5.0}, "1500F": {"cx": 18.0, "tp": 8.0}, "2000F": {"cx": 24.0, "tp": 9.0}, "3000F": {"cx": 34.0, "tp": 11.0}, "5000F": {"cx": 60.0, "tp": 15.0}, "10000F": {"cx": 125.0, "tp": 28.0}, "15000F": {"cx": 170.0, "tp": 36.0}, "20000F": {"cx": 280.0, "tp": 40.0}}, "padroes": {"n_dias": 107, "ops": {"PEDRO": {"un_med": 9.0, "un_max": 15.8, "kg_med": 1265, "kg_max": 1545, "pct_med": 2.43, "pct_max": 3.48}, "ANTONIO J": {"un_med": 30.0, "un_max": 35.0, "kg_med": 1640, "kg_max": 1838, "pct_med": 2.53, "pct_max": 3.33}, "NETO": {"un_med": 14.0, "un_max": 66.1, "kg_med": 1356, "kg_max": 1656, "pct_med": 2.49, "pct_max": 3.71}, "EMERSON": {"un_med": 70.0, "un_max": 99.2, "kg_med": 1161, "kg_max": 1480, "pct_med": 2.66, "pct_max": 3.35}, "DAVI": {"un_med": 14.5, "un_max": 18.6, "kg_med": 1192, "kg_max": 1484, "pct_med": 2.64, "pct_max": 4.67}}, "modelos": {"10000Fcx": 15, "20000Fcx": 5, "3000Fcx": 20, "5000Fcx": 32, "250Ftp": 10, "2000Ftp": 16, "3000Ftp": 20, "5000Ftp": 56, "10000Ftp": 18, "500Fcx": 13, "1000Fcx": 40, "1000Ftp": 23, "15000Fcx": 3, "250Fcx": 10, "15000Ftp": 4, "500Ftp": 12, "2000Fcx": 15, "20000Ftp": 6, "1500Ftp": 12, "1500Fcx": 2, "310Fcx": 4}, "pct_med": 2.52, "pct_max": 3.49, "setor_kg_max": 5827, "setor_kg_med": 5126}, "motivos": [{"m": "Falta de matéria-prima", "tipo": "Não planejada"}, {"m": "Manutenção corretiva – equipamento", "tipo": "Não planejada"}, {"m": "Manutenção – molde", "tipo": "Não planejada"}, {"m": "Falta de ar comprimido / compressor", "tipo": "Não planejada"}, {"m": "Falta de energia", "tipo": "Não planejada"}, {"m": "Falta de operador / ausência", "tipo": "Não planejada"}, {"m": "Setup / troca de molde", "tipo": "Não planejada"}, {"m": "Aguardando cura / desmoldagem", "tipo": "Não planejada"}, {"m": "Aguardando liberação (qualidade/pedido)", "tipo": "Não planejada"}, {"m": "Limpeza / organização", "tipo": "Não planejada"}, {"m": "Reunião / treinamento", "tipo": "Planejada"}, {"m": "Manutenção preventiva programada", "tipo": "Planejada"}, {"m": "Outros (descrever na observação)", "tipo": "Não planejada"}], "jornada": {"seg_qui": 9.0, "sex": 8.0, "fds": 8.0}, "maquinas": [{"nome": "Resina 1 - Pedro"}, {"nome": "Resina 2 - Emerson"}, {"nome": "Resina 3 - Antonio José"}, {"nome": "Resina 4 - Davi"}, {"nome": "Gel Coat 1 - PC"}, {"nome": "Gel Coat 2 - Dionísio"}, {"nome": "Gel Coat 3 - Evandro"}], "compressores": [{"nome": "Atlas Copco 15 HP", "ultimo": {"data": "2026-11-27", "horimetro": 21259}, "auto_h": null}, {"nome": "Schulz SRP15 (15 HP) Fibra", "ultimo": {"data": "2026-11-27", "horimetro": 2058}, "auto_h": null}, {"nome": "Schulz SRP20 (20 HP)", "ultimo": {"data": "2026-11-27", "horimetro": 8730}, "auto_h": null}, {"nome": "Schulz SRP15 (15 HP) Especiais", "ultimo": {"data": "2026-11-27", "horimetro": 19336}, "auto_h": 6}], "catalogo": [{"n": "Camisa", "g": "Bomba", "r": 5, "gc": 2}, {"n": "Raspador", "g": "Bomba", "r": 16, "gc": 7}, {"n": "Retentor", "g": "Bomba", "r": 4, "gc": 1}, {"n": "Bucha teflon", "g": "Bomba", "r": 2, "gc": 0}, {"n": "Oring da agulha", "g": "Pistola", "r": 3, "gc": 2}, {"n": "Base da agulha", "g": "Pistola", "r": 1, "gc": 0}, {"n": "Reparo da agulha", "g": "Pistola", "r": 0, "gc": 0}, {"n": "Oring da vareta do MEK", "g": "MEK", "r": 3, "gc": 6}, {"n": "Base da esfera", "g": "Pistola", "r": 3, "gc": 6}, {"n": "Sede da esfera do MEK", "g": "MEK", "r": 1, "gc": 0}, {"n": "Válvula esfera", "g": "Válvulas", "r": 1, "gc": 1}, {"n": "Válvula 5 vias", "g": "Válvulas", "r": 5, "gc": 2}, {"n": "Limite (válvula fim de curso)", "g": "Válvulas", "r": 5, "gc": 2}, {"n": "Válvula de retenção", "g": "Válvulas", "r": 1, "gc": 1}, {"n": "Válvula de segurança do MEK", "g": "MEK", "r": 0, "gc": 0}, {"n": "Válvula do MEK", "g": "MEK", "r": 1, "gc": 2}, {"n": "Regulador do MEK", "g": "MEK", "r": 1, "gc": 1}, {"n": "Bomba do MEK", "g": "MEK", "r": 1, "gc": 1}, {"n": "Mangueira de ar do MEK", "g": "Mangueiras", "r": 4, "gc": 0}, {"n": "Mangueira do MEK", "g": "Mangueiras", "r": 14, "gc": 12}, {"n": "Mangueira de ar", "g": "Mangueiras", "r": 5, "gc": 1}, {"n": "Mangueira de resina", "g": "Mangueiras", "r": 2, "gc": 0}, {"n": "Mangueira de gel", "g": "Mangueiras", "r": 0, "gc": 5}, {"n": "Mangueira do pescador", "g": "Mangueiras", "r": 0, "gc": 2}, {"n": "Tela do pescador", "g": "Filtros", "r": 4, "gc": 3}, {"n": "Filtro de resina", "g": "Filtros", "r": 1, "gc": 0}, {"n": "Turbina do motor", "g": "Motor", "r": 8, "gc": 0}, {"n": "Bucha do bico da pistola", "g": "Pistola", "r": 1, "gc": 0}, {"n": "Anel trava", "g": "Pistola", "r": 2, "gc": 0}, {"n": "Frente / tampa da pistola", "g": "Pistola", "r": 1, "gc": 0}, {"n": "Pistola (completa)", "g": "Pistola", "r": 0, "gc": 2}, {"n": "Porta lâminas", "g": "Pistola", "r": 2, "gc": 0}, {"n": "Aspersor", "g": "Pistola", "r": 0, "gc": 0}, {"n": "Pulmão", "g": "Pneumática", "r": 0, "gc": 1}, {"n": "Batedor do MEK", "g": "MEK", "r": 1, "gc": 0}, {"n": "Oring (outros)", "g": "Pistola", "r": 2, "gc": 2}], "pares": {"Raspador": ["Camisa", "Oring da vareta do MEK", "Mangueira do MEK"], "Oring da vareta do MEK": ["Mangueira do MEK", "Raspador", "Bomba do MEK"], "Mangueira do MEK": ["Oring da vareta do MEK", "Raspador", "Mangueira de gel"], "Mangueira de ar do MEK": ["Mangueira de ar"], "Mangueira de ar": ["Mangueira de ar do MEK", "Mangueira do MEK"], "Válvula 5 vias": ["Limite (válvula fim de curso)"], "Limite (válvula fim de curso)": ["Válvula 5 vias"], "Retentor": ["Raspador"], "Anel trava": ["Oring (outros)"], "Oring (outros)": ["Anel trava"], "Turbina do motor": ["Bucha do bico da pistola"], "Bucha do bico da pistola": ["Turbina do motor"], "Camisa": ["Raspador"], "Bomba do MEK": ["Oring da vareta do MEK"], "Base da agulha": ["Batedor do MEK"], "Batedor do MEK": ["Base da agulha"], "Mangueira de gel": ["Mangueira do pescador", "Base da esfera", "Mangueira do MEK"], "Mangueira do pescador": ["Mangueira de gel"], "Base da esfera": ["Mangueira de gel", "Válvula do MEK", "Oring da agulha"], "Válvula do MEK": ["Base da esfera"], "Oring da agulha": ["Base da esfera"]}, "sintomas": ["Desgaste", "Vazamento", "Entupimento / sujeira", "Furado / quebrado", "Entrada de ar", "Não funciona / falha", "Preventiva"], "acoes": ["Troca", "Manutenção / reparo", "Limpeza", "Ajuste"]};   // listas embutidas (o app atualiza pelo servidor quando tem sinal)
 const MODELOS=['250F','310F','500F','1000F','1500F','2000F','3000F','5000F','10000F','15000F','20000F'];
 const ML=m=>m.replace('F','')+' L';
 const DEFEITOS=['Furada na Lateral','Furada no Fundo','Quebrada na Lateral','Quebrada no Fundo','Quebrada no Beiral','Bolha no Beiral','Bolha na Lateral','Bolha no Fundo','Falha Catalisador','Defeito Gel Interno','Defeito Gel Externo','Outros'];
@@ -327,11 +354,22 @@ function diaPadrao(){ // relatório é feito na manhã seguinte → último dia 
   while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()-1);
   return iso(d);
 }
+let HOJE=iso(new Date());
 function setData(v){
-  if(!v)return;DATA=v;$('data').value=v;
-  const d=new Date(v+'T12:00');$('dlbl').textContent=DS[d.getDay()]+(v===iso(new Date())?' · hoje':'');
+  if(!v)return;
+  if(v>iso(new Date())){toast('Não dá para lançar em dia futuro','er');v=iso(new Date());}
+  DATA=v;$('data').value=v;$('data').max=iso(new Date());
+  rotuloData();
   renderTudo(true);
 }
+function rotuloData(){const h=iso(new Date()),d=new Date(DATA+'T12:00'),dd=Math.round((new Date(h+'T12:00')-d)/864e5);
+  $('dlbl').textContent=DS[d.getDay()]+(dd===0?' · hoje':dd===1?' · ontem':` · há ${dd} dias`);
+  $('dlbl').style.color=dd>3?'var(--ylw)':'';$('b-hoje').style.display=dd?'':'none';}
+// o app fica aberto no celular de um dia para o outro: quando vira o dia, acompanha (se nada estiver sendo digitado)
+function viraDia(){const h=iso(new Date());if(h===HOJE)return;const era=DATA===HOJE;HOJE=h;
+  if(era&&!SUJO.prod&&!SUJO.comp&&!mnSujo())setData(h);else rotuloData();}
+setInterval(viraDia,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)viraDia();});
+window.addEventListener('focus',viraDia);
 function mudaDia(n){const d=new Date(DATA+'T12:00');d.setDate(d.getDate()+n);setData(iso(d));}
 
 function aba(b){
@@ -340,6 +378,77 @@ function aba(b){
   if(b.dataset.t==='t-his')carregarHistorico();
   window.scrollTo(0,0);
 }
+
+// ── CONFERÊNCIA DOS DADOS (padrão de confiabilidade) ──
+// e = erro (não deixa enviar) · a = atenção (pede confirmação; fica registrado no lançamento como "conferido")
+let _confCb=null;
+function conferir(lista,titulo,enviarFn,topo){
+  lista=lista.filter(Boolean);
+  if(!lista.length&&!topo){enviarFn([]);return;}
+  const er=lista.some(x=>x.n==='e');
+  $('conf-t').textContent=er?'Não dá para enviar ainda':(titulo||'Tem certeza que esses valores estão corretos?');
+  $('conf-s').textContent=er?'Corrija o que está em vermelho.':lista.length?'Confira na folha antes de enviar. Os avisos abaixo estão fora do normal.':'Confira com a folha antes de enviar.';
+  $('conf-l').innerHTML=(topo||'')+lista.map(x=>`<div class="av ${x.n==='e'?'e':''}"><span>${x.n==='e'?'⛔':'⚠️'}</span><div>${x.t}${x.s?`<small>${x.s}</small>`:''}</div></div>`).join('');
+  $('conf-ok').style.display=er?'none':'';
+  _confCb=er?null:()=>enviarFn(lista.map(x=>x.t.replace(/<[^>]+>/g,'')));
+  $('conf').classList.add('on');
+}
+function confFecha(ok){$('conf').classList.remove('on');const cb=_confCb;_confCb=null;if(ok&&cb)cb();}
+const A=(t,s)=>({n:'a',t,s}), E=(t,s)=>({n:'e',t,s});
+function checaData(tipo){
+  const h=iso(new Date()),d=new Date(DATA+'T12:00'),dd=Math.round((new Date(h+'T12:00')-d)/864e5),out=[];
+  if(DATA>h)out.push(E('Data no futuro ('+fdata(DATA)+')'));
+  if(dd>7)out.push(A(`Lançando para <b>${fdata(DATA)}</b>, ${dd} dias atrás`,'Confirme se a data está certa (seta ‹ › no topo).'));
+  if(tipo==='producao'&&dd===0&&new Date().getHours()<15)out.push(A(`Produção de <b>HOJE</b> (${DS[d.getDay()]} ${fdata(DATA)}) — o dia ainda não terminou`,'Se for a produção de ontem, volte um dia na seta ‹ do topo.'));
+  if((tipo==='producao'||tipo==='parada')&&(d.getDay()===0||d.getDay()===6))out.push(A(`${fdata(DATA)} é ${DS[d.getDay()]==='sáb'?'sábado':'domingo'}`,'Só lance se houve produção extra nesse dia.'));
+  return out;
+}
+const PAD=()=>CFG.padroes||{};
+function checaProducao(ops){
+  const p=PAD(),po=p.ops||{},out=[];let kgT=0;
+  ops.forEach(o=>{
+    const n=o.op.toUpperCase(),pr=po[n],kg=opKg(o.op),un=MODELOS.reduce((a,m)=>a+num(o.cx[m])+num(o.tp[m]),0),res=num(o.reb)+num(o.piso),pc=kg?res/kg*100:0;kgT+=kg;
+    if(!un&&res)out.push(E(`<b>${o.op}</b>: tem resíduo (${fmt(res,1)} kg) mas nenhuma peça`));
+    if(pr&&kg>pr.kg_max*1.2)out.push(A(`<b>${o.op}</b>: ${fmt(kg)} kg — bem acima do normal`,`normal: ~${fmt(pr.kg_med)} kg/dia, máximo comum ${fmt(pr.kg_max)} kg`));
+    if(pr&&kg&&kg<pr.kg_med*0.35)out.push(A(`<b>${o.op}</b>: só ${fmt(kg)} kg — bem abaixo do normal`,`normal: ~${fmt(pr.kg_med)} kg/dia. Teve parada? Lance na aba Paradas.`));
+    if(pr&&un>Math.max(pr.un_max*1.4,pr.un_max+5))out.push(A(`<b>${o.op}</b>: ${un} peças no dia`,`o normal dele é ~${fmt(pr.un_med)} peças`));
+    MODELOS.forEach(m=>[['cx','caixas'],['tp','tampas']].forEach(([t,tx])=>{const v=num(o[t][m]),mx=(p.modelos||{})[m+t];
+      if(v&&mx&&v>mx*1.3&&v>mx+2)out.push(A(`<b>${o.op}</b>: ${v} ${tx} ${ML(m)}`,`o máximo já registrado num dia foi ${mx}`));
+      else if(v&&!mx&&v>20)out.push(A(`<b>${o.op}</b>: ${v} ${tx} ${ML(m)}`,'modelo sem histórico — confira'));}));
+    if(un&&kg){
+      if(pc>15)out.push(E(`<b>${o.op}</b>: resíduo de ${fmt(res,1)} kg = ${fmt(pc,1)}% da produção`,'Provavelmente digitado errado (vírgula? gramas?).'));
+      else if(pc>Math.max((pr&&pr.pct_max)||p.pct_max||3.5,3.5)*1.2)out.push(A(`<b>${o.op}</b>: resíduo ${fmt(pc,2)}% — muito alto`,`normal dele: ~${fmt((pr&&pr.pct_med)||p.pct_med||2.5,2)}%. Confira rebarba (${fmt(num(o.reb),1)} kg) e piso (${fmt(num(o.piso),1)} kg).`));
+      else if(res&&pc<0.8)out.push(A(`<b>${o.op}</b>: resíduo ${fmt(pc,2)}% — baixo demais`,`normal: ~${fmt((pr&&pr.pct_med)||p.pct_med||2.5,2)}%. Pesou rebarba e piso?`));
+      else if(!res)out.push(A(`<b>${o.op}</b>: sem resíduo (rebarba/piso)`,'Sem o resíduo o % do dia fica errado.'));
+    }
+  });
+  if(p.setor_kg_max&&kgT>p.setor_kg_max*1.25)out.push(A(`Setor: ${fmt(kgT)} kg no dia — acima do maior dia comum`,`normal ~${fmt(p.setor_kg_med)} kg, maior comum ${fmt(p.setor_kg_max)} kg`));
+  const ops0=(CFG.operadores||[]).filter(o=>!ops.some(x=>x.op===o));
+  if(ops0.length&&ops.length)out.push(A(`Sem produção: ${ops0.join(', ')}`,'Faltou ou parou o dia todo? Lance a parada.'));
+  PES.forEach(x=>{const pp=pesoKg(x.modelo,x.tipo);if(pp&&Math.abs(x.peso-pp)/pp>0.15)out.push(A(`Pesagem ${x.tipo==='cx'?'caixa':'tampa'} ${ML(x.modelo)}: ${fmt(x.peso,2)} kg`,`padrão ${fmt(pp,1)} kg (${x.peso>pp?'+':''}${fmt((x.peso-pp)/pp*100,0)}%)`));});
+  // estoque: compara com o último dia lançado
+  const ant=HIST.filter(x=>x.tipo==='producao'&&x.data<DATA&&x.status==='ativo').sort((a,b)=>a.data.localeCompare(b.data)).pop();
+  const er=$('es-resina').value,ev=$('es-roving').value;
+  if(er===''&&ev==='')out.push(A('Estoque de resina e roving não preenchido','Fica em branco na Central.'));
+  if(er!==''&&num(er)<0||ev!==''&&num(ev)<0)out.push(E('Estoque negativo'));
+  if(ant&&ant.dados.estoque){const a=ant.dados.estoque;
+    if(er!==''&&a.resina!=null&&a.resina>0&&Math.abs(num(er)-a.resina)>Math.max(10,a.resina*0.6))out.push(A(`Resina: ${fmt(num(er),1)} tb (no dia ${fdata(ant.data)} eram ${fmt(a.resina,1)} tb)`,'Variação grande de um dia para o outro — chegou carga?'));
+    if(ev!==''&&a.roving_kg!=null&&a.roving_kg>0&&Math.abs(num(ev)-a.roving_kg)>Math.max(300,a.roving_kg*0.8))out.push(A(`Roving: ${fmt(num(ev))} kg (no dia ${fdata(ant.data)} eram ${fmt(a.roving_kg)} kg)`,'Variação grande de um dia para o outro — chegou carga?'));}
+  return out;
+}
+
+// ── Limpar o que foi digitado (não apaga o que já foi enviado) ──
+function limpar(qual){
+  if(!confirm('Limpar o que foi digitado nesta tela? O que já foi enviado não é apagado.'))return;
+  if(qual==='prod'){(CFG.operadores||[]).forEach(o=>PROD[o]={cx:{},tp:{},reb:'',piso:'',lam:''});PES=[];
+    ['es-resina','es-fibra','es-roving','sa-resina','sa-roving','sa-pecas','sa-outros','pe-kg'].forEach(i=>$(i).value='');
+    SUJO.prod=true;renderOps();renderPes();}
+  if(qual==='par'){paOp='TODOS';$('pa-min').value='';$('pa-obs').value='';renderPar();}
+  if(qual==='comp'){(CFG.compressores||[]).forEach(c=>COMP[c.nome]={compressor:c.nome,horimetro:'',servico:'',pecas:'',prestador:'',abre:false});SUJO.comp=false;renderComp();}
+  if(qual==='mnt'){['mn-busca','mn-outro','mn-obs','mn-ini','mn-fim','mn-min'].forEach(i=>$(i).value='');mnSel=[];mnSint='';mnAcao='Troca';mnOp='';$('mn-exe').value='';$('mn-oee').checked=false;renderManut();}
+  toast('Limpo','ok');
+}
+function mnSujo(){return !!(mnSel.length||mnSint||['mn-outro','mn-obs','mn-ini','mn-fim','mn-min'].some(i=>$(i)&&$(i).value));}
 
 // ── Fila offline ──
 function itensDoDia(tipo){ // histórico do servidor + fila local, sem cancelados
@@ -444,28 +553,39 @@ function renderOps(){
 function stp(o,t,m){const v=PROD[o][t][m]||'';
   return `<div class="stp ${num(v)?'has':''}"><button onclick="inc('${o}','${t}','${m}',-1,this)">−</button><input type="number" inputmode="numeric" value="${v}" oninput="setv('${o}','${t}','${m}',this)"><button onclick="inc('${o}','${t}','${m}',1,this)">+</button></div>`;}
 function cabOp(o){const d=PROD[o],kg=opKg(o),un=MODELOS.reduce((a,m)=>a+num(d.cx[m])+num(d.tp[m]),0),rs=num(d.reb)+num(d.piso);
-  return un?`<b>${fmt(kg)} kg</b>${un} peças · res. ${kg?fmt(rs/kg*100,1):'0'}%`:'não lançado';}
+  const pr=(PAD().ops||{})[o.toUpperCase()],pc=kg?rs/kg*100:0,lim=Math.max((pr&&pr.pct_max)||PAD().pct_max||3.5,3.5)*1.2;
+  const fk=pr&&(kg>pr.kg_max*1.2||kg<pr.kg_med*0.35),fr=un&&(pc>lim||(rs&&pc<0.8));
+  return un?`<b style="${fk?'color:var(--ylw)':''}">${fk?'⚠ ':''}${fmt(kg)} kg</b>${un} peças · <span style="${fr?'color:var(--red);font-weight:700':''}">res. ${kg?fmt(pc,1):'0'}%${fr?' ⚠':''}</span>`:'não lançado';}
 function updOp(o){const el=document.querySelector(`.op[data-op="${o}"]`);if(el){el.querySelector('.rs').innerHTML=cabOp(o);
   el.classList.toggle('zero',!MODELOS.some(m=>num(PROD[o].cx[m])||num(PROD[o].tp[m])));}resumo();}
 function inc(o,t,m,n,b){SUJO.prod=true;const v=Math.max(0,num(PROD[o][t][m])+n);PROD[o][t][m]=v||'';
   const box=b.parentNode;box.querySelector('input').value=v||'';box.classList.toggle('has',!!v);updOp(o);}
 function setv(o,t,m,inp){SUJO.prod=true;const v=Math.max(0,Math.round(num(inp.value)));PROD[o][t][m]=v||'';inp.parentNode.classList.toggle('has',!!v);updOp(o);}
+function mixHtml(){ // quantidade por modelo (caixas, tampas, kg) somando todos os operadores
+  const t={};let cx=0,tp=0,kg=0;
+  Object.keys(PROD).forEach(o=>MODELOS.forEach(m=>{const c=num(PROD[o].cx[m]),p=num(PROD[o].tp[m]);if(!c&&!p)return;
+    const x=t[m]||(t[m]={cx:0,tp:0,kg:0,ops:[]});x.cx+=c;x.tp+=p;x.kg+=c*pesoKg(m,'cx')+p*pesoKg(m,'tp');x.ops.push(o);}));
+  const ms=MODELOS.filter(m=>t[m]);if(!ms.length)return '';
+  ms.forEach(m=>{cx+=t[m].cx;tp+=t[m].tp;kg+=t[m].kg;});
+  const desc=(c,p)=>c===p?'':`<br><small>${c>p?(c-p)+' cx sem tampa':(p-c)+' tampa(s) a mais'}</small>`;
+  return `<table class="mix"><tr><th>Modelo</th><th>Caixas</th><th>Tampas</th><th>kg</th></tr>${ms.map(m=>`<tr><td><b>${ML(m)}</b><br><small>${[...new Set(t[m].ops)].join(', ')}</small></td><td>${t[m].cx||'–'}</td><td>${t[m].tp||'–'}${desc(t[m].cx,t[m].tp)}</td><td>${fmt(t[m].kg)}</td></tr>`).join('')}
+    <tr class="tt"><td>Total</td><td>${cx}</td><td>${tp}</td><td>${fmt(kg)}</td></tr></table>`;
+}
 function resumo(){
   let cx=0,tp=0,kg=0,rs=0;
   Object.keys(PROD).forEach(o=>{const d=PROD[o];MODELOS.forEach(m=>{cx+=num(d.cx[m]);tp+=num(d.tp[m]);});kg+=opKg(o);rs+=num(d.reb)+num(d.piso);});
   $('resumo').innerHTML=`<div><b>${fmt(cx)}</b><span>Caixas</span></div><div><b>${fmt(tp)}</b><span>Tampas</span></div><div><b>${fmt(kg)}</b><span>kg</span></div><div><b style="color:${!kg?'':rs/kg>0.03?'var(--red)':rs/kg>0.025?'var(--ylw)':'var(--grn)'}">${kg?fmt(rs/kg*100,2)+'%':'—'}</b><span>Resíduo</span></div>`;
+  $('mixdia').innerHTML=mixHtml();
 }
 function enviarProducao(){
   const ops=Object.keys(PROD).map(o=>{const d=PROD[o];const cx={},tp={};
     MODELOS.forEach(m=>{if(num(d.cx[m]))cx[m]=num(d.cx[m]);if(num(d.tp[m]))tp[m]=num(d.tp[m]);});
     return {op:o,cx,tp,reb:num(d.reb),piso:num(d.piso),lam:String(d.lam||'').trim()};}).filter(x=>Object.keys(x.cx).length||Object.keys(x.tp).length||x.reb||x.piso);
   if(!ops.length){toast('Nenhuma peça lançada','er');return;}
-  const sem=ops.filter(x=>(Object.keys(x.cx).length||Object.keys(x.tp).length)&&!x.reb&&!x.piso).map(x=>x.op);
-  if(sem.length&&!confirm(`Sem resíduo (rebarba/piso) para: ${sem.join(', ')}. Enviar assim mesmo?`))return;
-  const d=new Date(DATA+'T12:00');
-  if(d.getDay()===0||d.getDay()===6){if(!confirm(`${fdata(DATA)} é ${DS[d.getDay()]}. Confirma produção extra nesse dia?`))return;}
+  conferir([...checaData('producao'),...checaProducao(ops)],`As quantidades de ${fdata(DATA)} estão corretas?`,conf=>{
   SUJO.prod=false;
-  enviar([{id:uid(),tipo:'producao',data:DATA,dados:{ops,pesagens:PES,estoque:{resina:$('es-resina').value===''?null:num($('es-resina').value),fibra:$('es-fibra').value===''?null:num($('es-fibra').value),roving_kg:$('es-roving').value===''?null:num($('es-roving').value)},resina_tb:$('es-resina').value===''?null:num($('es-resina').value),roving_kg:$('es-roving').value===''?null:num($('es-roving').value),saidas:{resina:$('sa-resina').value.trim(),roving:$('sa-roving').value.trim(),pecas:$('sa-pecas').value.trim(),outros:$('sa-outros').value.trim()}}}],'Produção enviada ✓');
+  enviar([{id:uid(),tipo:'producao',data:DATA,dados:{conferido:conf,ops,pesagens:PES,estoque:{resina:$('es-resina').value===''?null:num($('es-resina').value),fibra:$('es-fibra').value===''?null:num($('es-fibra').value),roving_kg:$('es-roving').value===''?null:num($('es-roving').value)},resina_tb:$('es-resina').value===''?null:num($('es-resina').value),roving_kg:$('es-roving').value===''?null:num($('es-roving').value),saidas:{resina:$('sa-resina').value.trim(),roving:$('sa-roving').value.trim(),pecas:$('sa-pecas').value.trim(),outros:$('sa-outros').value.trim()}}}],'Produção enviada ✓');
+  },`<div style="margin:10px 0 4px">${$('resumo').outerHTML.replace('id="resumo"','')}${mixHtml()}</div>`);
 }
 // Pesagens
 let peTipo='cx', PES=[];
@@ -494,9 +614,14 @@ function renderNC(){
 }
 function enviarNC(){
   const q=Math.round(num($('nc-qt').value));if(q<1){toast('Quantidade inválida','er');return;}
-  const m=$('nc-mod').value;
-  enviar([{id:uid(),tipo:'nc',data:DATA,dados:{produto:`${ncTipo} ${m.replace('F','')}L`,tipo_prd:ncTipo==='Caixa'?'CX':'TP',modelo:m,defeito:$('nc-def').value,qtde:q,operador:$('nc-op').value}}],'NC lançada ✓');
-  $('nc-qt').value=1;
+  const m=$('nc-mod').value,ch=checaData('nc');
+  if(q>5)ch.push(A(`${q} peças com defeito de uma vez`,'Confira a quantidade.'));
+  if(!$('nc-op').value)ch.push(A('NC sem operador','Sem o operador ela não entra no indicador de qualidade dele.'));
+  const ja=itensDoDia('nc').find(x=>x.dados.modelo===m&&x.dados.defeito===$('nc-def').value&&x.dados.operador===$('nc-op').value&&(x.dados.produto||'').startsWith(ncTipo));
+  if(ja)ch.push(A('Já existe essa mesma NC neste dia',`${ja.dados.qtde}× ${ja.dados.produto} — ${ja.dados.defeito}. Não está lançando duas vezes?`));
+  conferir(ch,null,conf=>{
+  enviar([{id:uid(),tipo:'nc',data:DATA,dados:{conferido:conf,produto:`${ncTipo} ${m.replace('F','')}L`,tipo_prd:ncTipo==='Caixa'?'CX':'TP',modelo:m,defeito:$('nc-def').value,qtde:q,operador:$('nc-op').value}}],'NC lançada ✓');
+  $('nc-qt').value=1;});
 }
 
 // Foto da folha
@@ -528,9 +653,17 @@ function diaMin(v){const w=new Date(v+'T12:00').getDay();const h=CFG.jornada||{}
 function enviarParada(){
   const mi=Math.round(num($('pa-min').value));
   if(mi<1){toast('Informe os minutos','er');return;}
-  if(mi>diaMin(DATA)){if(!confirm(`${mi} min é mais que a jornada do dia (${diaMin(DATA)} min). Confirma?`))return;}
-  enviar([{id:uid(),tipo:'parada',data:DATA,dados:{op:paOp,min:mi,motivo:$('pa-mot').value,obs:$('pa-obs').value.trim()}}],'Parada lançada ✓');
-  $('pa-min').value='';$('pa-obs').value='';
+  const ch=checaData('parada'),jd=diaMin(DATA);
+  const ja=itensDoDia('parada').filter(x=>x.dados.op===paOp||x.dados.op==='TODOS'||paOp==='TODOS').reduce((a,x)=>a+num(x.dados.min),0);
+  if(mi>jd)ch.push(E(`${mi} min é mais que a jornada do dia (${jd} min)`));
+  else if(ja+mi>jd)ch.push(A(`Somando as paradas já lançadas, ${paOp==='TODOS'?'o setor':paOp} fica ${fmt(ja+mi)} min parado`,`a jornada do dia é ${jd} min`));
+  else if(mi>=240)ch.push(A(`Parada longa: ${fmt(mi)} min (${fmt(mi/60,1)} h)`,'Confira os minutos.'));
+  if(/outros/i.test($('pa-mot').value)&&!$('pa-obs').value.trim())ch.push(E('Motivo "Outros" precisa de observação dizendo o que foi'));
+  const dup=itensDoDia('parada').find(x=>x.dados.op===paOp&&x.dados.motivo===$('pa-mot').value&&num(x.dados.min)===mi);
+  if(dup)ch.push(A('Já existe parada igual neste dia (mesmo operador, motivo e minutos)','Não está lançando duas vezes?'));
+  conferir(ch,null,conf=>{
+  enviar([{id:uid(),tipo:'parada',data:DATA,dados:{conferido:conf,op:paOp,min:mi,motivo:$('pa-mot').value,obs:$('pa-obs').value.trim()}}],'Parada lançada ✓');
+  $('pa-min').value='';$('pa-obs').value='';});
 }
 
 // ── MANUTENÇÃO ──
@@ -569,16 +702,21 @@ function renderComp(){
 }
 const autoH=c=>c.auto_h||(/especiais/i.test(c.nome)?6:0);
 function enviarCompressores(){
-  const itens=[];
+  const itens=[],ch=checaData('compressor');
   for(const c of (CFG.compressores||[])){if(autoH(c))continue;const d=COMP[c.nome];
-    if(!String(d.horimetro).trim()&&!String(d.servico).trim())continue;
+    if(!String(d.horimetro).trim()&&!String(d.servico).trim()){ch.push(A(`${c.nome}: horímetro em branco`,'Os outros vão, este fica sem leitura no dia.'));continue;}
     const u=ultimaLeitura(c);
-    if(d.horimetro&&u&&num(d.horimetro)<u.horimetro&&!confirm(`${c.nome}: ${d.horimetro} h é MENOR que a última leitura (${u.horimetro} h). Enviar assim mesmo?`))return;
+    if(d.horimetro&&u){const dias=Math.max(1,Math.round((new Date(DATA)-new Date(u.data))/864e5)),dif=num(d.horimetro)-u.horimetro;
+      if(dif<0)ch.push(A(`<b>${c.nome}</b>: ${fmt(num(d.horimetro))} h é MENOR que a última leitura`,`${fmt(u.horimetro)} h em ${fdata(u.data)} — horímetro trocado/zerado?`));
+      else if(dif>dias*24)ch.push(E(`<b>${c.nome}</b>: +${fmt(dif)} h em ${dias} dia(s)`,'Mais de 24 h por dia é impossível — confira os números.'));
+      else if(dif>dias*14)ch.push(A(`<b>${c.nome}</b>: +${fmt(dif)} h em ${dias} dia(s)`,'Mais de 14 h por dia — confira.'));
+      else if(dif===0&&new Date(DATA+'T12:00').getDay()%6)ch.push(A(`<b>${c.nome}</b>: mesma leitura de ${fdata(u.data)}`,'Não rodou no dia?'));}
     itens.push({id:uid(),tipo:'compressor',data:DATA,dados:{compressor:c.nome,horimetro:d.horimetro?num(d.horimetro):null,servico:String(d.servico).trim(),pecas:String(d.pecas).trim(),prestador:String(d.prestador).trim()}});
   }
   if(!itens.length){toast('Nenhum horímetro preenchido','er');return;}
-  SUJO.comp=false;
-  enviar(itens,'Horímetros enviados ✓');
+  conferir(ch.filter(x=>!(x.n==='a'&&/em branco/.test(x.t)&&false)),null,conf=>{
+  itens.forEach(i=>i.dados.conferido=conf);SUJO.comp=false;
+  enviar(itens,'Horímetros enviados ✓');});
 }
 
 // ── MANUTENÇÃO DE MÁQUINAS (fichário técnico) ──
@@ -633,8 +771,18 @@ function enviarManut(){
     const par=(CFG.catalogo||[]).find(c=>{const m=c.n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');return m.includes(n)||n.includes(m.split(' (')[0]);});
     if(par&&!confirm(`"${outro}" parece ser "${par.n}", que já está na lista. Lançar mesmo como item novo?`))return;}
   const mi=Math.round(num($('mn-min').value));
+  const ch=checaData('manutencao');
+  if(mi>diaMin(DATA))ch.push(E(`${mi} min de parada é mais que a jornada do dia`,'Confira início e fim.'));
+  else if(mi>=240)ch.push(A(`Parada longa: ${mi} min (${fmt(mi/60,1)} h)`,'Confira início e fim.'));
+  if($('mn-ini').value&&$('mn-fim').value&&$('mn-fim').value<$('mn-ini').value)ch.push(A(`Fim (${$('mn-fim').value}) antes do início (${$('mn-ini').value})`,'Ficou contado como virando a noite.'));
+  if(!mi&&mnAcao==='Troca')ch.push(A('Troca sem tempo de parada','A máquina não parou nada?'));
+  const dup=itensDoDia('manutencao').find(x=>x.dados.maquina===mnMaq&&(x.dados.componentes||[]).join()===comps.join());
+  if(dup)ch.push(A('Já existe lançamento igual para esta máquina neste dia','Não está lançando duas vezes?'));
+  conferir(ch,null,conf=>enviarManut2(comps,outro,mi,conf));
+}
+function enviarManut2(comps,outro,mi,conf){
   const pecas=mnAcao==='Troca'?comps.join(', '):'';
-  const it=[{id:uid(),tipo:'manutencao',data:DATA,dados:{maquina:mnMaq,sintoma:mnSint,acao:mnAcao,componentes:comps,novos:outro?[outro]:[],obs:$('mn-obs').value.trim(),pecas,inicio:$('mn-ini').value,fim:$('mn-fim').value,min:mi||0,executor:$('mn-exe').value.trim()||USER}}];
+  const it=[{id:uid(),tipo:'manutencao',data:DATA,dados:{conferido:conf,maquina:mnMaq,sintoma:mnSint,acao:mnAcao,componentes:comps,novos:outro?[outro]:[],obs:$('mn-obs').value.trim(),pecas,inicio:$('mn-ini').value,fim:$('mn-fim').value,min:mi||0,executor:$('mn-exe').value.trim()||USER}}];
   if($('mn-oee').checked&&mi>0){
     if(!mnOp){toast('Escolha o operador da parada','er');return;}
     it.push({id:uid(),tipo:'parada',data:DATA,dados:{op:mnOp,min:mi,motivo:'Manutenção corretiva – equipamento',obs:`${mnMaq}: ${mnSint} — ${mnAcao}: ${comps.join(', ')}`,origem:'manutencao'}});
@@ -660,7 +808,8 @@ function renderHist(){
     const ag={};g[d].forEach(x=>{const k=x.tipo==='maquina'?'maquina':x.id;(ag[k]=ag[k]||[]).push(x);});
     return `<div class="lbl" style="margin-top:14px">${DS[new Date(d+'T12:00').getDay()]} ${fdata(d)}</div>`+Object.values(ag).map(xs=>{const x=xs[0];
       const tx=x.tipo==='maquina'?`${xs.length} máquinas · ${xs.filter(y=>!y.dados.ok).length} com problema`:resumoItem(x);
-      return `<div class="it"><div class="tx">${TIPO[x.tipo]||x.tipo}<small>${tx} · ${x.usuario||''}</small></div>${tagSt(x)}</div>`;}).join('');
+      const cf=(x.dados&&x.dados.conferido||[]).length;
+      return `<div class="it"><div class="tx">${TIPO[x.tipo]||x.tipo}<small>${tx} · ${x.usuario||''}${cf?` · <span style="color:var(--ylw)" title="${esc((x.dados.conferido||[]).join(' | '))}">⚠ ${cf} alerta(s) confirmado(s)</span>`:''}</small></div>${tagSt(x)}</div>`;}).join('');
   }).join('')||'<div class="empty">Nada lançado nos últimos dias</div>';
 }
 
@@ -679,7 +828,7 @@ function aplicaPerfil(){
 }
 function iniciar(){
   $('login').style.display='none';$('uname').textContent=USER;
-  setData(PERFIL==='manutencao'?iso(new Date()):diaPadrao());aplicaPerfil();atualizaSync();
+  setData(iso(new Date()));aplicaPerfil();atualizaSync();
   carregarHistorico(true,true);descarregar();
   apiGet({acao:'config',pin:PIN}).then(r=>{if(r.ok){if(r.perfil&&r.perfil!==PERFIL){PERFIL=r.perfil;LS.set('perfil',PERFIL);aplicaPerfil();}if(r.config&&Object.keys(r.config).length){CFG=mergeCfg(r.config);LS.set('cfg',CFG);renderTudo();}}}).catch(()=>{});
 }
