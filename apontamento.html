@@ -226,22 +226,27 @@ nav button.on{color:var(--acc)}
   <div class="card">
     <div class="ct">Fichário técnico <small>manutenção e trocas</small></div>
     <div class="lbl">Máquina</div><div class="chips" id="mn-maq"></div>
-    <div class="lbl">Descrição do problema</div>
-    <input id="mn-desc" list="mn-sug" placeholder="ex.: vazamento de resina na pistola">
-    <datalist id="mn-sug"></datalist>
-    <div class="lbl">Serviço executado <small class="muted">(o que foi feito)</small></div>
-    <input id="mn-serv" list="mn-sug2" placeholder="ex.: trocou a camisa e o raspador, testou e liberou">
-    <datalist id="mn-sug2"></datalist>
-    <div class="lbl">Peças trocadas</div><input id="mn-pecas" placeholder="ex.: raspador">
+    <div class="lbl">Problema encontrado</div><div class="chips" id="mn-sint"></div>
+    <div class="lbl">Serviço executado</div><div class="chips" id="mn-acao"></div>
+    <div class="lbl">Componentes <small class="muted" style="text-transform:none;letter-spacing:0">mais usados primeiro (nº de vezes no histórico)</small></div>
+    <input id="mn-busca" placeholder="🔎 procurar componente…" oninput="renderComps()">
+    <div class="chips" id="mn-comps" style="margin-top:8px"></div>
+    <div id="mn-par" class="hint"></div>
+    <button class="chip" id="mn-todos" style="margin-top:8px" onclick="mnTodos=!mnTodos;renderComps()">ver todos</button>
+    <div class="lbl">Não achou? Outro componente</div>
+    <input id="mn-outro" placeholder="só se não existir na lista" oninput="mnPrev()">
+    <div class="lbl">Observação <small class="muted" style="text-transform:none;letter-spacing:0">(opcional)</small></div>
+    <input id="mn-obs" placeholder="ex.: peça comprada na rua" oninput="mnPrev()">
     <div class="lbl">Tempo de parada</div>
     <div class="g3">
       <div><div class="muted">Início</div><input type="time" id="mn-ini" oninput="mnMin()"></div>
       <div><div class="muted">Fim</div><input type="time" id="mn-fim" oninput="mnMin()"></div>
-      <div><div class="muted">Minutos</div><input type="number" inputmode="numeric" id="mn-min" placeholder="0"></div>
+      <div><div class="muted">Minutos</div><input type="number" inputmode="numeric" id="mn-min" placeholder="0" oninput="mnPrev()"></div>
     </div>
     <div class="lbl">Executor</div><input id="mn-exe">
     <label class="chk"><input type="checkbox" id="mn-oee" onchange="renderManut()"> lançar também como parada do operador (OEE)</label>
     <div id="mn-oee-op" class="chips" style="margin-top:6px;display:none"></div>
+    <div class="card" style="background:var(--sur2);margin:12px 0 0;padding:10px 12px"><div class="muted">Vai para o fichário assim:</div><div id="mn-prev" style="font-size:14px;margin-top:4px"></div></div>
     <button class="btn" onclick="enviarManut()">Lançar no fichário</button>
   </div>
   <div class="card"><div class="ct">Lançamentos do dia</div><div id="mn-lista"></div></div>
@@ -265,7 +270,7 @@ nav button.on{color:var(--acc)}
 
 <script>
 const API='https://script.google.com/macros/s/AKfycbz0mnSklDanfYIKW3rB2KT0nAsua8BDZF-wZ0MCdR5thb5jeVeH_GDAYLArrdJIUlMa/exec';
-const CFG_PADRAO={"operadores": ["PEDRO", "ANTONIO J", "EMERSON", "DAVI"], "pesos": {"250F": {"cx": 5.0, "tp": 2.0}, "310F": {"cx": 5.5, "tp": 2.5}, "500F": {"cx": 8.5, "tp": 3.5}, "1000F": {"cx": 13.5, "tp": 5.0}, "1500F": {"cx": 18.0, "tp": 8.0}, "2000F": {"cx": 24.0, "tp": 9.0}, "3000F": {"cx": 34.0, "tp": 11.0}, "5000F": {"cx": 60.0, "tp": 15.0}, "10000F": {"cx": 125.0, "tp": 28.0}, "15000F": {"cx": 170.0, "tp": 36.0}, "20000F": {"cx": 280.0, "tp": 40.0}}, "motivos": [{"m": "Falta de matéria-prima", "tipo": "Não planejada"}, {"m": "Manutenção corretiva – equipamento", "tipo": "Não planejada"}, {"m": "Manutenção – molde", "tipo": "Não planejada"}, {"m": "Falta de ar comprimido / compressor", "tipo": "Não planejada"}, {"m": "Falta de energia", "tipo": "Não planejada"}, {"m": "Falta de operador / ausência", "tipo": "Não planejada"}, {"m": "Setup / troca de molde", "tipo": "Não planejada"}, {"m": "Aguardando cura / desmoldagem", "tipo": "Não planejada"}, {"m": "Aguardando liberação (qualidade/pedido)", "tipo": "Não planejada"}, {"m": "Limpeza / organização", "tipo": "Não planejada"}, {"m": "Reunião / treinamento", "tipo": "Planejada"}, {"m": "Manutenção preventiva programada", "tipo": "Planejada"}, {"m": "Outros (descrever na observação)", "tipo": "Não planejada"}], "jornada": {"seg_qui": 9.0, "sex": 8.0, "fds": 8.0}, "maquinas": [{"nome": "Resina 1 - Pedro"}, {"nome": "Resina 2 - Emerson"}, {"nome": "Resina 3 - Antonio José"}, {"nome": "Resina 4 - Davi"}, {"nome": "Gel Coat 1 - PC"}, {"nome": "Gel Coat 2 - Dionísio"}, {"nome": "Gel Coat 3 - Evandro"}], "compressores": [{"nome": "Atlas Copco 15 HP", "ultimo": {"data": "2026-11-27", "horimetro": 21259}, "auto_h": null}, {"nome": "Schulz SRP15 (15 HP) Fibra", "ultimo": {"data": "2026-11-27", "horimetro": 2058}, "auto_h": null}, {"nome": "Schulz SRP20 (20 HP)", "ultimo": {"data": "2026-11-27", "horimetro": 8730}, "auto_h": null}, {"nome": "Schulz SRP15 (15 HP) Especiais", "ultimo": {"data": "2026-11-27", "horimetro": 19336}, "auto_h": 6}]};   // listas embutidas (o app atualiza pelo servidor quando tem sinal)
+const CFG_PADRAO={"operadores": ["PEDRO", "ANTONIO J", "EMERSON", "DAVI"], "pesos": {"250F": {"cx": 5.0, "tp": 2.0}, "310F": {"cx": 5.5, "tp": 2.5}, "500F": {"cx": 8.5, "tp": 3.5}, "1000F": {"cx": 13.5, "tp": 5.0}, "1500F": {"cx": 18.0, "tp": 8.0}, "2000F": {"cx": 24.0, "tp": 9.0}, "3000F": {"cx": 34.0, "tp": 11.0}, "5000F": {"cx": 60.0, "tp": 15.0}, "10000F": {"cx": 125.0, "tp": 28.0}, "15000F": {"cx": 170.0, "tp": 36.0}, "20000F": {"cx": 280.0, "tp": 40.0}}, "motivos": [{"m": "Falta de matéria-prima", "tipo": "Não planejada"}, {"m": "Manutenção corretiva – equipamento", "tipo": "Não planejada"}, {"m": "Manutenção – molde", "tipo": "Não planejada"}, {"m": "Falta de ar comprimido / compressor", "tipo": "Não planejada"}, {"m": "Falta de energia", "tipo": "Não planejada"}, {"m": "Falta de operador / ausência", "tipo": "Não planejada"}, {"m": "Setup / troca de molde", "tipo": "Não planejada"}, {"m": "Aguardando cura / desmoldagem", "tipo": "Não planejada"}, {"m": "Aguardando liberação (qualidade/pedido)", "tipo": "Não planejada"}, {"m": "Limpeza / organização", "tipo": "Não planejada"}, {"m": "Reunião / treinamento", "tipo": "Planejada"}, {"m": "Manutenção preventiva programada", "tipo": "Planejada"}, {"m": "Outros (descrever na observação)", "tipo": "Não planejada"}], "jornada": {"seg_qui": 9.0, "sex": 8.0, "fds": 8.0}, "maquinas": [{"nome": "Resina 1 - Pedro"}, {"nome": "Resina 2 - Emerson"}, {"nome": "Resina 3 - Antonio José"}, {"nome": "Resina 4 - Davi"}, {"nome": "Gel Coat 1 - PC"}, {"nome": "Gel Coat 2 - Dionísio"}, {"nome": "Gel Coat 3 - Evandro"}], "compressores": [{"nome": "Atlas Copco 15 HP", "ultimo": {"data": "2026-11-27", "horimetro": 21259}, "auto_h": null}, {"nome": "Schulz SRP15 (15 HP) Fibra", "ultimo": {"data": "2026-11-27", "horimetro": 2058}, "auto_h": null}, {"nome": "Schulz SRP20 (20 HP)", "ultimo": {"data": "2026-11-27", "horimetro": 8730}, "auto_h": null}, {"nome": "Schulz SRP15 (15 HP) Especiais", "ultimo": {"data": "2026-11-27", "horimetro": 19336}, "auto_h": 6}], "catalogo": [{"n": "Camisa", "g": "Bomba", "r": 5, "gc": 2}, {"n": "Raspador", "g": "Bomba", "r": 16, "gc": 7}, {"n": "Retentor", "g": "Bomba", "r": 4, "gc": 1}, {"n": "Bucha teflon", "g": "Bomba", "r": 2, "gc": 0}, {"n": "Oring da agulha", "g": "Pistola", "r": 3, "gc": 2}, {"n": "Base da agulha", "g": "Pistola", "r": 1, "gc": 0}, {"n": "Reparo da agulha", "g": "Pistola", "r": 0, "gc": 0}, {"n": "Oring da vareta do MEK", "g": "MEK", "r": 3, "gc": 6}, {"n": "Base da esfera", "g": "Pistola", "r": 3, "gc": 6}, {"n": "Sede da esfera do MEK", "g": "MEK", "r": 1, "gc": 0}, {"n": "Válvula esfera", "g": "Válvulas", "r": 1, "gc": 1}, {"n": "Válvula 5 vias", "g": "Válvulas", "r": 5, "gc": 2}, {"n": "Limite (válvula fim de curso)", "g": "Válvulas", "r": 5, "gc": 2}, {"n": "Válvula de retenção", "g": "Válvulas", "r": 1, "gc": 1}, {"n": "Válvula de segurança do MEK", "g": "MEK", "r": 0, "gc": 0}, {"n": "Válvula do MEK", "g": "MEK", "r": 1, "gc": 2}, {"n": "Regulador do MEK", "g": "MEK", "r": 1, "gc": 1}, {"n": "Bomba do MEK", "g": "MEK", "r": 1, "gc": 1}, {"n": "Mangueira de ar do MEK", "g": "Mangueiras", "r": 4, "gc": 0}, {"n": "Mangueira do MEK", "g": "Mangueiras", "r": 14, "gc": 12}, {"n": "Mangueira de ar", "g": "Mangueiras", "r": 5, "gc": 1}, {"n": "Mangueira de resina", "g": "Mangueiras", "r": 2, "gc": 0}, {"n": "Mangueira de gel", "g": "Mangueiras", "r": 0, "gc": 5}, {"n": "Mangueira do pescador", "g": "Mangueiras", "r": 0, "gc": 2}, {"n": "Tela do pescador", "g": "Filtros", "r": 4, "gc": 3}, {"n": "Filtro de resina", "g": "Filtros", "r": 1, "gc": 0}, {"n": "Turbina do motor", "g": "Motor", "r": 8, "gc": 0}, {"n": "Bucha do bico da pistola", "g": "Pistola", "r": 1, "gc": 0}, {"n": "Anel trava", "g": "Pistola", "r": 2, "gc": 0}, {"n": "Frente / tampa da pistola", "g": "Pistola", "r": 1, "gc": 0}, {"n": "Pistola (completa)", "g": "Pistola", "r": 0, "gc": 2}, {"n": "Porta lâminas", "g": "Pistola", "r": 2, "gc": 0}, {"n": "Aspersor", "g": "Pistola", "r": 0, "gc": 0}, {"n": "Pulmão", "g": "Pneumática", "r": 0, "gc": 1}, {"n": "Batedor do MEK", "g": "MEK", "r": 1, "gc": 0}, {"n": "Oring (outros)", "g": "Pistola", "r": 2, "gc": 2}], "pares": {"Raspador": ["Camisa", "Oring da vareta do MEK", "Mangueira do MEK"], "Oring da vareta do MEK": ["Mangueira do MEK", "Raspador", "Bomba do MEK"], "Mangueira do MEK": ["Oring da vareta do MEK", "Raspador", "Mangueira de gel"], "Mangueira de ar do MEK": ["Mangueira de ar"], "Mangueira de ar": ["Mangueira de ar do MEK", "Mangueira do MEK"], "Válvula 5 vias": ["Limite (válvula fim de curso)"], "Limite (válvula fim de curso)": ["Válvula 5 vias"], "Retentor": ["Raspador"], "Anel trava": ["Oring (outros)"], "Oring (outros)": ["Anel trava"], "Turbina do motor": ["Bucha do bico da pistola"], "Bucha do bico da pistola": ["Turbina do motor"], "Camisa": ["Raspador"], "Bomba do MEK": ["Oring da vareta do MEK"], "Base da agulha": ["Batedor do MEK"], "Batedor do MEK": ["Base da agulha"], "Mangueira de gel": ["Mangueira do pescador", "Base da esfera", "Mangueira do MEK"], "Mangueira do pescador": ["Mangueira de gel"], "Base da esfera": ["Mangueira de gel", "Válvula do MEK", "Oring da agulha"], "Válvula do MEK": ["Base da esfera"], "Oring da agulha": ["Base da esfera"]}, "sintomas": ["Desgaste", "Vazamento", "Entupimento / sujeira", "Furado / quebrado", "Entrada de ar", "Não funciona / falha", "Preventiva"], "acoes": ["Troca", "Manutenção / reparo", "Limpeza", "Ajuste"]};   // listas embutidas (o app atualiza pelo servidor quando tem sinal)
 const MODELOS=['250F','310F','500F','1000F','1500F','2000F','3000F','5000F','10000F','15000F','20000F'];
 const ML=m=>m.replace('F','')+' L';
 const DEFEITOS=['Furada na Lateral','Furada no Fundo','Quebrada na Lateral','Quebrada no Fundo','Quebrada no Beiral','Bolha no Beiral','Bolha na Lateral','Bolha no Fundo','Falha Catalisador','Defeito Gel Interno','Defeito Gel Externo','Outros'];
@@ -577,38 +582,65 @@ function enviarCompressores(){
 }
 
 // ── MANUTENÇÃO DE MÁQUINAS (fichário técnico) ──
-let mnMaq='', mnOp='';
-const SUG_MN=['Vazamento na pistola','Entupimento da pistola','Aspersor danificado','Camisa/raspador desgastado','Agulha com vazamento','Retentor vazando','Mangueira danificada','Válvula de segurança com defeito','Limite com defeito','Tela/o-ring desgastado','Manutenção preventiva'];
-const SUG_SV=['Troca do aspersor','Troca de camisa e raspador','Troca do reparo da agulha','Troca do retentor','Troca da mangueira','Troca da válvula de segurança','Troca do limite','Troca de tela e o-ring','Limpeza e desentupimento','Ajuste e teste'];
-function mnMin(){const a=$('mn-ini').value,b=$('mn-fim').value;if(!a||!b)return;
-  const [h1,m1]=a.split(':').map(Number),[h2,m2]=b.split(':').map(Number);let d=(h2*60+m2)-(h1*60+m1);if(d<0)d+=1440;$('mn-min').value=d;}
+let mnMaq='', mnOp='', mnSint='', mnAcao='Troca', mnSel=[], mnTodos=false;
+const SINT_PAD=['Desgaste','Vazamento','Entupimento / sujeira','Furado / quebrado','Entrada de ar','Não funciona / falha','Preventiva'];
+const ACAO_PAD=['Troca','Manutenção / reparo','Limpeza','Ajuste'];
+const qa=s=>String(s).replace(/'/g,"\\'");
+function mnTipo(){return /^gel/i.test(mnMaq)?'gc':'r';}
+function mnMin(){const a=$('mn-ini').value,b=$('mn-fim').value;if(a&&b){
+  const [h1,m1]=a.split(':').map(Number),[h2,m2]=b.split(':').map(Number);let d=(h2*60+m2)-(h1*60+m1);if(d<0)d+=1440;$('mn-min').value=d;}mnPrev();}
+function mnToggle(n){mnSel=mnSel.includes(n)?mnSel.filter(x=>x!==n):[...mnSel,n];renderComps();}
+function renderComps(){
+  const cat=(CFG.catalogo||[]).slice(), t=mnTipo(), q=$('mn-busca').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  cat.sort((a,b)=>(b[t]||0)-(a[t]||0)||((b.r||0)+(b.gc||0))-((a.r||0)+(a.gc||0)));
+  let lista=q?cat.filter(c=>c.n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q)):(mnTodos?cat:cat.slice(0,10));
+  mnSel.forEach(n=>{if(!lista.some(c=>c.n===n))lista.unshift({n});});
+  $('mn-comps').innerHTML=lista.map(c=>`<button class="chip ${mnSel.includes(c.n)?'on':''}" onclick="mnToggle('${qa(c.n)}')">${c.n}${c[t]?` <small style="opacity:.6">${c[t]}×</small>`:''}</button>`).join('')||'<div class="muted">Nada encontrado — use "Outro componente"</div>';
+  $('mn-todos').style.display=q?'none':'';$('mn-todos').textContent=mnTodos?'mostrar só os mais usados':`ver todos (${cat.length})`;
+  const sug=[...new Set(mnSel.flatMap(n=>(CFG.pares||{})[n]||[]))].filter(n=>!mnSel.includes(n)).slice(0,3);
+  $('mn-par').innerHTML=sug.length?'Costuma vir junto: '+sug.map(n=>`<button class="chip" style="padding:4px 9px;font-size:12px" onclick="mnToggle('${qa(n)}')">+ ${n}</button>`).join(' '):'';
+  mnPrev();
+}
+function mnComps(){const o=$('mn-outro').value.trim();return o?[...mnSel,o]:mnSel.slice();}
+function mnPrev(){
+  const c=mnComps(),mi=num($('mn-min').value);
+  let t=`${mnSint||'—'} — ${mnAcao}: ${c.join(', ')||'—'}`;if($('mn-obs').value.trim())t+=' · '+$('mn-obs').value.trim();
+  $('mn-prev').innerHTML=`<b>${esc(mnMaq)}</b><br>${esc(t)}${$('mn-ini').value&&$('mn-fim').value?` [${$('mn-ini').value}–${$('mn-fim').value}]`:''}<br><span class="muted">Peças: ${mnAcao==='Troca'&&c.length?esc(c.join(', ')):'-'} · Parada: ${mi?mi+' min':'-'}</span>`;
+}
 function renderManut(){
   const qs=(CFG.maquinas||[]);
   if(!mnMaq&&qs.length)mnMaq=qs[0].nome;
-  $('mn-maq').innerHTML=qs.map(q=>`<button class="chip ${mnMaq===q.nome?'on':''}" onclick="mnMaq='${q.nome.replace(/'/g,"\\'")}';mnOp='';renderManut()">${q.nome}</button>`).join('')||'<div class="empty">Sem máquinas na configuração</div>';
-  if(!$('mn-sug').options.length)$('mn-sug').innerHTML=SUG_MN.map(x=>`<option value="${x}">`).join('');
-  if(!$('mn-sug2').options.length)$('mn-sug2').innerHTML=SUG_SV.map(x=>`<option value="${x}">`).join('');
+  $('mn-maq').innerHTML=qs.map(q=>`<button class="chip ${mnMaq===q.nome?'on':''}" onclick="mnMaq='${qa(q.nome)}';mnOp='';renderManut()">${q.nome}</button>`).join('')||'<div class="empty">Sem máquinas na configuração</div>';
+  $('mn-sint').innerHTML=(CFG.sintomas||SINT_PAD).map(x=>`<button class="chip ${mnSint===x?'on':''}" onclick="mnSint='${qa(x)}';renderManut()">${x}</button>`).join('');
+  $('mn-acao').innerHTML=(CFG.acoes||ACAO_PAD).map(x=>`<button class="chip ${mnAcao===x?'on':''}" onclick="mnAcao='${qa(x)}';renderManut()">${x}</button>`).join('');
   if(!$('mn-exe').value)$('mn-exe').value=USER;
   const ops=CFG.operadores||[];
   if(!mnOp){const p=String(mnMaq).split(' - ')[1]||'';const w=p.normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(' ')[0].toUpperCase();mnOp=ops.find(o=>o.startsWith(w))||'';}
   $('mn-oee-op').style.display=$('mn-oee').checked?'flex':'none';
   $('mn-oee-op').innerHTML=ops.map(o=>`<button class="chip ${mnOp===o?'on':''}" onclick="mnOp='${o}';renderManut()">${o}</button>`).join('');
+  renderComps();
   const l=itensDoDia('manutencao');
-  $('mn-lista').innerHTML=l.length?l.map(x=>`<div class="it"><div class="tx"><b>${x.dados.maquina}</b> — ${x.dados.descricao}<small>${x.dados.servico?'serviço: '+x.dados.servico:'sem serviço informado'}${x.dados.pecas?' · peças: '+x.dados.pecas:''}${x.dados.min?' · parada '+x.dados.min+' min'+(x.dados.inicio?` (${x.dados.inicio}–${x.dados.fim})`:''):''} · ${x.dados.executor||x.usuario} ${tagSt(x)}</small></div>${x.importado_em?'':`<button class="del" onclick="cancelar('${x.id}')">apagar</button>`}</div>`).join(''):'<div class="empty">Nada lançado neste dia</div>';
+  $('mn-lista').innerHTML=l.length?l.map(x=>{const d=x.dados;const txt=d.acao?`${d.sintoma||'—'} — ${d.acao}: ${(d.componentes||[]).join(', ')}`:(d.descricao||'');
+    return `<div class="it"><div class="tx"><b>${d.maquina}</b> — ${esc(txt)}<small>${d.min?'parada '+d.min+' min'+(d.inicio?` (${d.inicio}–${d.fim})`:'')+' · ':''}${d.executor||x.usuario} ${tagSt(x)}</small></div>${x.importado_em?'':`<button class="del" onclick="cancelar('${x.id}')">apagar</button>`}</div>`;}).join(''):'<div class="empty">Nada lançado neste dia</div>';
 }
 function enviarManut(){
-  const desc=$('mn-desc').value.trim();
   if(!mnMaq){toast('Escolha a máquina','er');return;}
-  if(!desc){toast('Descreva o problema','er');return;}
-  if(!$('mn-serv').value.trim()){toast('Descreva o serviço executado','er');return;}
+  if(!mnSint){toast('Escolha o problema encontrado','er');return;}
+  const comps=mnComps();
+  if(!comps.length){toast('Escolha pelo menos um componente','er');return;}
+  const outro=$('mn-outro').value.trim();
+  if(outro){const n=outro.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    const par=(CFG.catalogo||[]).find(c=>{const m=c.n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');return m.includes(n)||n.includes(m.split(' (')[0]);});
+    if(par&&!confirm(`"${outro}" parece ser "${par.n}", que já está na lista. Lançar mesmo como item novo?`))return;}
   const mi=Math.round(num($('mn-min').value));
-  const it=[{id:uid(),tipo:'manutencao',data:DATA,dados:{maquina:mnMaq,descricao:desc,servico:$('mn-serv').value.trim(),pecas:$('mn-pecas').value.trim(),inicio:$('mn-ini').value,fim:$('mn-fim').value,min:mi||0,executor:$('mn-exe').value.trim()||USER}}];
+  const pecas=mnAcao==='Troca'?comps.join(', '):'';
+  const it=[{id:uid(),tipo:'manutencao',data:DATA,dados:{maquina:mnMaq,sintoma:mnSint,acao:mnAcao,componentes:comps,novos:outro?[outro]:[],obs:$('mn-obs').value.trim(),pecas,inicio:$('mn-ini').value,fim:$('mn-fim').value,min:mi||0,executor:$('mn-exe').value.trim()||USER}}];
   if($('mn-oee').checked&&mi>0){
     if(!mnOp){toast('Escolha o operador da parada','er');return;}
-    it.push({id:uid(),tipo:'parada',data:DATA,dados:{op:mnOp,min:mi,motivo:'Manutenção corretiva – equipamento',obs:`${mnMaq}: ${desc}`,origem:'manutencao'}});
+    it.push({id:uid(),tipo:'parada',data:DATA,dados:{op:mnOp,min:mi,motivo:'Manutenção corretiva – equipamento',obs:`${mnMaq}: ${mnSint} — ${mnAcao}: ${comps.join(', ')}`,origem:'manutencao'}});
   }
   enviar(it,'Lançado no fichário ✓');
-  ['mn-desc','mn-serv','mn-pecas','mn-ini','mn-fim','mn-min'].forEach(i=>$(i).value='');$('mn-oee').checked=false;
+  ['mn-busca','mn-outro','mn-obs','mn-ini','mn-fim','mn-min'].forEach(i=>$(i).value='');mnSel=[];mnSint='';mnAcao='Troca';$('mn-oee').checked=false;renderManut();
 }
 // ── HISTÓRICO ──
 const TIPO={manutencao:'🔧 Manutenção',foto:'📷 Foto da folha',producao:'🏭 Produção',parada:'⏱️ Parada',nc:'⚠️ NC',maquina:'🔧 Máquina',compressor:'🌀 Compressor'};
@@ -617,7 +649,7 @@ function resumoItem(x){const d=x.dados||{};
   if(x.tipo==='parada')return `${d.op==='TODOS'?'Setor todo':d.op} · ${d.min} min · ${d.motivo}`;
   if(x.tipo==='nc')return `${d.qtde}× ${d.produto} · ${d.defeito}`;
   if(x.tipo==='foto')return d.nome||'';
-  if(x.tipo==='manutencao')return `${d.maquina} · ${d.descricao}${d.min?' · '+d.min+' min':''}`;
+  if(x.tipo==='manutencao')return `${d.maquina} · ${d.acao?(d.sintoma||'')+' — '+d.acao+': '+(d.componentes||[]).join(', '):d.descricao}${d.min?' · '+d.min+' min':''}`;
   if(x.tipo==='maquina')return `${d.maquina} · ${d.ok?'OK':d.problema}`;
   if(x.tipo==='compressor')return `${d.compressor} · ${d.horimetro!=null?fmt(d.horimetro)+' h':''}${d.servico?' · '+d.servico:''}`;
   return '';}
