@@ -153,6 +153,21 @@ nav button.on{color:var(--acc)}
     <div id="pe-lista" style="margin-top:6px"></div>
   </div>
   <div class="card">
+    <div class="ct">Estoque e saídas <small>só para o arquivo do dia</small></div>
+    <div class="lbl">Estoque Resina / Fibra</div>
+    <div class="g2">
+      <div><div class="lbl">Resina (tambores)</div><input type="number" inputmode="decimal" id="es-resina" oninput="SUJO.prod=true"></div>
+      <div><div class="lbl">Fibra (caixas)</div><input type="number" inputmode="decimal" id="es-fibra" oninput="SUJO.prod=true"></div>
+    </div>
+    <div class="lbl" style="margin-top:14px">Saídas para caixas especiais</div>
+    <div class="g2">
+      <div><div class="lbl">Resina</div><input id="sa-resina" oninput="SUJO.prod=true"></div>
+      <div><div class="lbl">Fibra / Roving</div><input id="sa-roving" oninput="SUJO.prod=true"></div>
+      <div><div class="lbl">Peças</div><input id="sa-pecas" oninput="SUJO.prod=true"></div>
+      <div><div class="lbl">Outros</div><input id="sa-outros" oninput="SUJO.prod=true"></div>
+    </div>
+  </div>
+  <div class="card">
     <div class="ct">Resumo do dia</div>
     <div class="res" id="resumo"></div>
     <button class="btn" id="b-prod" onclick="enviarProducao()">Enviar produção do dia</button>
@@ -366,6 +381,9 @@ function carregaProd(){
   if(u){(u.dados.ops||[]).forEach(x=>{PROD[x.op]={cx:{...x.cx},tp:{...x.tp},reb:x.reb??'',piso:x.piso??'',lam:x.lam||''};});
   }
   PES=u&&u.dados.pesagens?u.dados.pesagens.map(x=>({...x})):[];
+  const es=(u&&u.dados.estoque)||{},sa=(u&&u.dados.saidas)||{};
+  $('es-resina').value=es.resina??'';$('es-fibra').value=es.fibra??'';
+  $('sa-resina').value=sa.resina??'';$('sa-roving').value=sa.roving??'';$('sa-pecas').value=sa.pecas??'';$('sa-outros').value=sa.outros??'';
   const av=$('prod-aviso');
   if(u){av.style.display='block';av.innerHTML=`<div class="muted">Produção de ${fdata(DATA)} já lançada por ${u.usuario||USER} ${tagSt(u)}. Se mudar algo e enviar de novo, <b>substitui</b> o lançamento anterior.</div>`;}
   else av.style.display='none';
@@ -413,7 +431,7 @@ function enviarProducao(){
   const d=new Date(DATA+'T12:00');
   if(d.getDay()===0||d.getDay()===6){if(!confirm(`${fdata(DATA)} é ${DS[d.getDay()]}. Confirma produção extra nesse dia?`))return;}
   SUJO.prod=false;
-  enviar([{id:uid(),tipo:'producao',data:DATA,dados:{ops,pesagens:PES}}],'Produção enviada ✓');
+  enviar([{id:uid(),tipo:'producao',data:DATA,dados:{ops,pesagens:PES,estoque:{resina:$('es-resina').value===''?null:num($('es-resina').value),fibra:$('es-fibra').value===''?null:num($('es-fibra').value)},saidas:{resina:$('sa-resina').value.trim(),roving:$('sa-roving').value.trim(),pecas:$('sa-pecas').value.trim(),outros:$('sa-outros').value.trim()}}}],'Produção enviada ✓');
 }
 // Pesagens
 let peTipo='cx', PES=[];
