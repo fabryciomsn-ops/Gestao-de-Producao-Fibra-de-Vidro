@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071226">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Paradas e Horímetros · MultCaixa</title>
+<title>Apontamento · MultCaixa</title>
 <link rel="manifest" href="apontamento.webmanifest">
 <link rel="icon" href="icon-192.webp">
 <style>
@@ -112,7 +112,7 @@ nav button.on{color:var(--acc)}
 
 <div id="login">
   <div class="brand">Mult<b>CAIXA</b></div>
-  <div class="muted">Paradas (OEE) e horímetros · Fibra</div>
+  <div class="muted">Apontamento de Produção · Fibra</div>
   <div class="dots" id="dots"><span></span><span></span><span></span><span></span></div>
   <div class="pad" id="pad"></div>
   <div id="lerr"></div>
@@ -133,8 +133,41 @@ nav button.on{color:var(--acc)}
 </header>
 
 <main>
+<!-- ═══ PRODUÇÃO ═══ -->
+<section class="tab on" id="t-prod">
+  <div class="card" id="prod-aviso" style="display:none"></div>
+  <div class="card">
+    <div class="ct">Produção por operador <small>toque para abrir</small></div>
+    <div id="ops"></div>
+  </div>
+  <div class="card">
+    <div class="ct">Consumo do dia</div>
+    <div class="g2">
+      <div><div class="lbl">Resina (tambores)</div><input type="number" inputmode="decimal" id="resina" placeholder="0" oninput="SUJO.prod=true"></div>
+      <div><div class="lbl">Roving (kg)</div><input type="number" inputmode="decimal" id="roving" placeholder="0" oninput="SUJO.prod=true"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">Pesagens <small>peças pesadas no dia</small></div>
+    <div class="g3">
+      <div><div class="lbl">Modelo</div><select id="pe-mod" onchange="renderPes()"></select></div>
+      <div><div class="lbl">Peça</div><div class="chips" id="pe-tipo"></div></div>
+      <div><div class="lbl">Peso (kg)</div><input type="number" inputmode="decimal" id="pe-kg" placeholder="0,0"></div>
+    </div>
+    <div id="pe-hint" class="hint"></div>
+    <button class="btn sec sm" onclick="addPesagem()">+ Adicionar pesagem</button>
+    <div id="pe-lista" style="margin-top:6px"></div>
+  </div>
+  <div class="card">
+    <div class="ct">Resumo do dia</div>
+    <div class="res" id="resumo"></div>
+    <button class="btn" id="b-prod" onclick="enviarProducao()">Enviar produção do dia</button>
+    <div class="muted" style="margin-top:8px;text-align:center" id="prod-status"></div>
+  </div>
+</section>
+
 <!-- ═══ PARADAS ═══ -->
-<section class="tab on" id="t-par">
+<section class="tab" id="t-par">
   <div class="card">
     <div class="ct">Nova parada <small>10 min ou mais</small></div>
     <div class="lbl">Quem parou</div><div class="chips" id="pa-op"></div>
@@ -165,7 +198,8 @@ nav button.on{color:var(--acc)}
 </main>
 
 <nav>
-  <button class="on" data-t="t-par" onclick="aba(this)"><i>⏱️</i>Paradas (OEE)</button>
+  <button class="on" data-t="t-prod" onclick="aba(this)"><i>🏭</i>Produção</button>
+  <button data-t="t-par" onclick="aba(this)"><i>⏱️</i>Paradas</button>
   <button data-t="t-comp" onclick="aba(this)"><i>🌀</i>Compressores</button>
   <button data-t="t-his" onclick="aba(this)"><i>📋</i>Histórico</button>
 </nav>
@@ -173,7 +207,7 @@ nav button.on{color:var(--acc)}
 
 <script>
 const API='https://script.google.com/macros/s/AKfycbz0mnSklDanfYIKW3rB2KT0nAsua8BDZF-wZ0MCdR5thb5jeVeH_GDAYLArrdJIUlMa/exec';
-const CFG_PADRAO={"operadores": ["PEDRO", "ANTONIO J", "EMERSON", "DAVI"], "pesos": {"250F": {"cx": 5.0, "tp": 2.0}, "310F": {"cx": 5.5, "tp": 2.5}, "500F": {"cx": 8.5, "tp": 3.5}, "1000F": {"cx": 13.5, "tp": 5.0}, "1500F": {"cx": 18.0, "tp": 8.0}, "2000F": {"cx": 24.0, "tp": 9.0}, "3000F": {"cx": 34.0, "tp": 11.0}, "5000F": {"cx": 60.0, "tp": 15.0}, "10000F": {"cx": 125.0, "tp": 28.0}, "15000F": {"cx": 170.0, "tp": 36.0}, "20000F": {"cx": 280.0, "tp": 40.0}}, "motivos": [{"m": "Falta de matéria-prima", "tipo": "Não planejada"}, {"m": "Manutenção corretiva – equipamento", "tipo": "Não planejada"}, {"m": "Manutenção – molde", "tipo": "Não planejada"}, {"m": "Falta de ar comprimido / compressor", "tipo": "Não planejada"}, {"m": "Falta de energia", "tipo": "Não planejada"}, {"m": "Falta de operador / ausência", "tipo": "Não planejada"}, {"m": "Setup / troca de molde", "tipo": "Não planejada"}, {"m": "Aguardando cura / desmoldagem", "tipo": "Não planejada"}, {"m": "Aguardando liberação (qualidade/pedido)", "tipo": "Não planejada"}, {"m": "Limpeza / organização", "tipo": "Não planejada"}, {"m": "Reunião / treinamento", "tipo": "Planejada"}, {"m": "Manutenção preventiva programada", "tipo": "Planejada"}, {"m": "Outros (descrever na observação)", "tipo": "Não planejada"}], "jornada": {"seg_qui": 9.0, "sex": 8.0, "fds": 8.0}, "maquinas": [], "compressores": [{"nome": "Atlas Copco 15 HP", "ultimo": {"data": "2026-11-27", "horimetro": 21259}}, {"nome": "Schulz SRP15 (15 HP) Fibra", "ultimo": {"data": "2026-11-27", "horimetro": 2058}}, {"nome": "Schulz SRP20 (20 HP)", "ultimo": {"data": "2026-11-27", "horimetro": 8730}}, {"nome": "Schulz SRP15 (15 HP) Especiais", "ultimo": {"data": "2026-11-27", "horimetro": 19336}}]};   // listas embutidas (o app atualiza pelo servidor quando tem sinal)
+const CFG_PADRAO={"operadores": ["PEDRO", "ANTONIO J", "EMERSON", "DAVI"], "pesos": {"250F": {"cx": 5.0, "tp": 2.0}, "310F": {"cx": 5.5, "tp": 2.5}, "500F": {"cx": 8.5, "tp": 3.5}, "1000F": {"cx": 13.5, "tp": 5.0}, "1500F": {"cx": 18.0, "tp": 8.0}, "2000F": {"cx": 24.0, "tp": 9.0}, "3000F": {"cx": 34.0, "tp": 11.0}, "5000F": {"cx": 60.0, "tp": 15.0}, "10000F": {"cx": 125.0, "tp": 28.0}, "15000F": {"cx": 170.0, "tp": 36.0}, "20000F": {"cx": 280.0, "tp": 40.0}}, "motivos": [], "jornada": {"seg_qui": 9.0, "sex": 8.0, "fds": 8.0}, "maquinas": [], "compressores": [{"nome": "Atlas Copco 15 HP", "ultimo": {"data": "2026-11-27", "horimetro": 21259}}, {"nome": "Schulz SRP15 (15 HP) Fibra", "ultimo": {"data": "2026-11-27", "horimetro": 2058}}, {"nome": "Schulz SRP20 (20 HP)", "ultimo": {"data": "2026-11-27", "horimetro": 8730}}, {"nome": "Schulz SRP15 (15 HP) Especiais", "ultimo": {"data": "2026-11-27", "horimetro": 19336}}]};   // listas embutidas (o app atualiza pelo servidor quando tem sinal)
 const MODELOS=['250F','310F','500F','1000F','1500F','2000F','3000F','5000F','10000F','15000F','20000F'];
 const ML=m=>m.replace('F','')+' L';
 const DEFEITOS=['Bolha no Beiral','Bolha na Lateral','Bolha no Fundo','Quebrada no Beiral','Quebrada na Lateral','Quebrada no Fundo','Furada na Lateral','Furada no Fundo','Falha Catalisador','Defeito Gel Interno','Defeito Gel Externo','Outros'];
@@ -301,6 +335,80 @@ async function cancelar(id){
 }
 const tagSt=x=>x._fila?'<span class="tag pd">na fila</span>':x.importado_em?'<span class="tag ok">na planilha</span>':'<span class="tag pd">aguardando</span>';
 
+// ── PRODUÇÃO ──
+let PROD={}; // {op:{cx:{},tp:{},reb,piso}}
+function pesoKg(m,t){const p=(CFG.pesos||{})[m];return p?(t==='cx'?p.cx:p.tp)||0:0;}
+function opKg(o){const d=PROD[o]||{};return MODELOS.reduce((a,m)=>a+num(d.cx?.[m])*pesoKg(m,'cx')+num(d.tp?.[m])*pesoKg(m,'tp'),0);}
+function carregaProd(){
+  const u=ultimo('producao');PROD={};
+  (CFG.operadores||[]).forEach(o=>PROD[o]={cx:{},tp:{},reb:'',piso:''});
+  if(u){(u.dados.ops||[]).forEach(x=>{PROD[x.op]={cx:{...x.cx},tp:{...x.tp},reb:x.reb??'',piso:x.piso??''};});
+    $('resina').value=u.dados.resina_tb??'';$('roving').value=u.dados.roving_kg??'';}
+  else{$('resina').value='';$('roving').value='';}
+  PES=u&&u.dados.pesagens?u.dados.pesagens.map(x=>({...x})):[];
+  const av=$('prod-aviso');
+  if(u){av.style.display='block';av.innerHTML=`<div class="muted">Produção de ${fdata(DATA)} já lançada por ${u.usuario||USER} ${tagSt(u)}. Se mudar algo e enviar de novo, <b>substitui</b> o lançamento anterior.</div>`;}
+  else av.style.display='none';
+  $('b-prod').textContent=u?'Reenviar produção (substituir)':'Enviar produção do dia';
+}
+function renderOps(){
+  const abertos=new Set([...document.querySelectorAll('.op.open')].map(e=>e.dataset.op));
+  $('ops').innerHTML=Object.keys(PROD).map(o=>{
+    const d=PROD[o],kg=opKg(o),un=MODELOS.reduce((a,m)=>a+num(d.cx[m])+num(d.tp[m]),0),rs=num(d.reb)+num(d.piso);
+    return `<div class="op ${abertos.has(o)?'open':''} ${un?'':'zero'}" data-op="${o}">
+      <button class="oph" onclick="this.parentNode.classList.toggle('open')"><span class="nm">${o}</span>
+        <span class="rs">${cabOp(o)}</span><span class="ar">▼</span></button>
+      <div class="opb">
+        <div class="mhd"><span>Modelo</span><span>Caixa</span><span>Tampa</span></div>
+        ${MODELOS.map(m=>`<div class="mrow"><span class="m">${ML(m)}</span>${stp(o,'cx',m)}${stp(o,'tp',m)}</div>`).join('')}
+        <div class="g2" style="margin-top:8px">
+          <div><div class="lbl">Rebarba (kg)</div><input type="number" inputmode="decimal" value="${d.reb}" oninput="SUJO.prod=true;PROD['${o}'].reb=this.value;updOp('${o}')"></div>
+          <div><div class="lbl">Piso (kg)</div><input type="number" inputmode="decimal" value="${d.piso}" oninput="SUJO.prod=true;PROD['${o}'].piso=this.value;updOp('${o}')"></div>
+        </div>
+      </div></div>`;}).join('')||'<div class="empty">Sem operadores na configuração</div>';
+  resumo();
+}
+function stp(o,t,m){const v=PROD[o][t][m]||'';
+  return `<div class="stp ${num(v)?'has':''}"><button onclick="inc('${o}','${t}','${m}',-1,this)">−</button><input type="number" inputmode="numeric" value="${v}" oninput="setv('${o}','${t}','${m}',this)"><button onclick="inc('${o}','${t}','${m}',1,this)">+</button></div>`;}
+function cabOp(o){const d=PROD[o],kg=opKg(o),un=MODELOS.reduce((a,m)=>a+num(d.cx[m])+num(d.tp[m]),0),rs=num(d.reb)+num(d.piso);
+  return un?`<b>${fmt(kg)} kg</b>${un} peças · res. ${kg?fmt(rs/kg*100,1):'0'}%`:'não lançado';}
+function updOp(o){const el=document.querySelector(`.op[data-op="${o}"]`);if(el){el.querySelector('.rs').innerHTML=cabOp(o);
+  el.classList.toggle('zero',!MODELOS.some(m=>num(PROD[o].cx[m])||num(PROD[o].tp[m])));}resumo();}
+function inc(o,t,m,n,b){SUJO.prod=true;const v=Math.max(0,num(PROD[o][t][m])+n);PROD[o][t][m]=v||'';
+  const box=b.parentNode;box.querySelector('input').value=v||'';box.classList.toggle('has',!!v);updOp(o);}
+function setv(o,t,m,inp){SUJO.prod=true;const v=Math.max(0,Math.round(num(inp.value)));PROD[o][t][m]=v||'';inp.parentNode.classList.toggle('has',!!v);updOp(o);}
+function resumo(){
+  let cx=0,tp=0,kg=0,rs=0;
+  Object.keys(PROD).forEach(o=>{const d=PROD[o];MODELOS.forEach(m=>{cx+=num(d.cx[m]);tp+=num(d.tp[m]);});kg+=opKg(o);rs+=num(d.reb)+num(d.piso);});
+  $('resumo').innerHTML=`<div><b>${fmt(cx)}</b><span>Caixas</span></div><div><b>${fmt(tp)}</b><span>Tampas</span></div><div><b>${fmt(kg)}</b><span>kg</span></div><div><b style="color:${!kg?'':rs/kg>0.03?'var(--red)':rs/kg>0.025?'var(--ylw)':'var(--grn)'}">${kg?fmt(rs/kg*100,2)+'%':'—'}</b><span>Resíduo</span></div>`;
+}
+function enviarProducao(){
+  const ops=Object.keys(PROD).map(o=>{const d=PROD[o];const cx={},tp={};
+    MODELOS.forEach(m=>{if(num(d.cx[m]))cx[m]=num(d.cx[m]);if(num(d.tp[m]))tp[m]=num(d.tp[m]);});
+    return {op:o,cx,tp,reb:num(d.reb),piso:num(d.piso)};}).filter(x=>Object.keys(x.cx).length||Object.keys(x.tp).length||x.reb||x.piso);
+  if(!ops.length){toast('Nenhuma peça lançada','er');return;}
+  const sem=ops.filter(x=>(Object.keys(x.cx).length||Object.keys(x.tp).length)&&!x.reb&&!x.piso).map(x=>x.op);
+  if(sem.length&&!confirm(`Sem resíduo (rebarba/piso) para: ${sem.join(', ')}. Enviar assim mesmo?`))return;
+  const d=new Date(DATA+'T12:00');
+  if(d.getDay()===0||d.getDay()===6){if(!confirm(`${fdata(DATA)} é ${DS[d.getDay()]}. Confirma produção extra nesse dia?`))return;}
+  SUJO.prod=false;
+  enviar([{id:uid(),tipo:'producao',data:DATA,dados:{ops,resina_tb:num($('resina').value)||null,roving_kg:num($('roving').value)||null,pesagens:PES}}],'Produção enviada ✓');
+}
+// Pesagens
+let peTipo='cx', PES=[];
+function renderPes(){
+  if(!$('pe-mod').options.length)$('pe-mod').innerHTML=MODELOS.map(m=>`<option value="${m}">${ML(m)}</option>`).join('');
+  $('pe-tipo').innerHTML=[['cx','Caixa'],['tp','Tampa']].map(([k,t])=>`<button class="chip ${peTipo===k?'on':''}" onclick="peTipo='${k}';renderPes()">${t}</button>`).join('');
+  const p=pesoKg($('pe-mod').value,peTipo);$('pe-hint').textContent=p?`padrão: ${fmt(p,1)} kg`:'';$('pe-hint').className='hint';
+  $('pe-lista').innerHTML=PES.map((x,i)=>{const pp=pesoKg(x.modelo,x.tipo),d=pp?(x.peso-pp)/pp:0;
+    return `<div class="it"><div class="tx">${x.tipo==='cx'?'Caixa':'Tampa'} ${ML(x.modelo)} — <b>${fmt(x.peso,2)} kg</b><small>${pp?`padrão ${fmt(pp,1)} kg · <span style="color:${Math.abs(d)>0.15?'var(--red)':Math.abs(d)>0.05?'var(--ylw)':'var(--grn)'}">${d>0?'+':''}${fmt(d*100,1)}%</span>`:''}</small></div><button class="del" onclick="PES.splice(${i},1);SUJO.prod=true;renderPes()">tirar</button></div>`;}).join('');
+}
+function addPesagem(){
+  const kg=num($('pe-kg').value);if(kg<=0){toast('Informe o peso','er');return;}
+  const m=$('pe-mod').value,pp=pesoKg(m,peTipo);
+  if(pp&&Math.abs(kg-pp)/pp>0.5&&!confirm(`${fmt(kg,2)} kg está muito longe do padrão (${fmt(pp,1)} kg). Confirma?`))return;
+  PES.push({modelo:m,tipo:peTipo,peso:kg});SUJO.prod=true;$('pe-kg').value='';renderPes();
+}
 // ── PARADAS ──
 function renderPar(){
   const ops=['TODOS',...(CFG.operadores||[])];
@@ -369,7 +477,7 @@ function enviarCompressores(){
 // ── HISTÓRICO ──
 const TIPO={producao:'🏭 Produção',parada:'⏱️ Parada',nc:'⚠️ NC',maquina:'🔧 Máquina',compressor:'🌀 Compressor'};
 function resumoItem(x){const d=x.dados||{};
-  if(x.tipo==='producao')return 'produção';
+  if(x.tipo==='producao'){let kg=0,pc=0;(d.ops||[]).forEach(o=>MODELOS.forEach(m=>{pc+=num(o.cx?.[m])+num(o.tp?.[m]);kg+=num(o.cx?.[m])*pesoKg(m,'cx')+num(o.tp?.[m])*pesoKg(m,'tp');}));return `${(d.ops||[]).length} operadores · ${pc} peças · ${fmt(kg)} kg${(d.pesagens||[]).length?' · '+d.pesagens.length+' pesagens':''}`;}
   if(x.tipo==='parada')return `${d.op==='TODOS'?'Setor todo':d.op} · ${d.min} min · ${d.motivo}`;
   if(x.tipo==='nc')return `${d.qtde}× ${d.produto} · ${d.defeito}`;
   if(x.tipo==='maquina')return `${d.maquina} · ${d.ok?'OK':d.problema}`;
@@ -389,7 +497,7 @@ function renderHist(){
 function renderTudo(forcar){
   if(!DATA)return;
   if(forcar)SUJO={prod:false,maq:false,comp:false};
-  renderPar();
+  if(!SUJO.prod)carregaProd();renderOps();renderPes();renderPar();
   if(!SUJO.comp)carregaComp();renderComp();
   if($('t-his').classList.contains('on'))renderHist();
 }
