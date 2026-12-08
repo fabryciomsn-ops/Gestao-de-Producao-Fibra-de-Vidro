@@ -134,6 +134,7 @@ table.t select{padding:4px 6px;min-height:34px;font-size:13px;width:auto}
     <img class="logo" id="logoH" alt="MultCaixa">
     <div class="ttl">Retornos e Trocas<small id="perfilTxt"></small></div>
     <span class="sync" id="sync">—</span>
+    <a id="lnkOutro" class="sync" style="text-decoration:none;color:var(--acc);display:none"></a>
     <div class="who"><span id="uname"></span><br><button onclick="sair()">sair</button></div>
   </div>
   <nav id="nav">
@@ -150,7 +151,7 @@ table.t select{padding:4px 6px;min-height:34px;font-size:13px;width:auto}
 <main>
 <!-- ═══ LANÇAR ═══ -->
 <section class="tab on" id="t-lan" style="max-width:720px;margin:auto">
-  <div class="card" id="editBox" style="display:none;border-color:var(--acc)"><b id="editTit"></b> <button class="bs" style="float:right" onclick="limparForm()">cancelar edição</button></div>
+  <div class="card" id="editBox" style="display:none;border-color:var(--acc)"><b id="editTit"></b> <button class="bs" style="float:right" onclick="limparForm();if(MODO==='gestao')irAba('reg')">cancelar edição</button></div>
   <div class="card">
     <div class="ct">Ocorrência<small id="codPrev"></small></div>
     <div class="lbl">Tipo</div>
@@ -262,6 +263,7 @@ table.t select{padding:4px 6px;min-height:34px;font-size:13px;width:auto}
 <datalist id="dlMot"></datalist><datalist id="dlPlaca"></datalist><datalist id="dlCli"></datalist><datalist id="dlReg"></datalist><datalist id="dlProd"></datalist>
 
 <script>
+const MODO='campo';
 const API='https://script.google.com/macros/s/AKfycbz0mnSklDanfYIKW3rB2KT0nAsua8BDZF-wZ0MCdR5thb5jeVeH_GDAYLArrdJIUlMa/exec';
 const DEF={
  linhas:['Fibra','Polietileno','Especiais'],
@@ -276,7 +278,7 @@ const MOT_ORIG={'Avaria no transporte':'Transporte / carregamento','Defeito de f
 const SEM_DEF=/recusou|ausente|Pendência|Atraso|Sobra/;
 const LS={get:(k,d)=>{try{const v=localStorage.getItem('rt_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set:(k,v)=>{try{localStorage.setItem('rt_'+k,JSON.stringify(v));}catch(e){toast('Memória do celular cheia — envie a fila com sinal','er');}}};
 let PIN=LS.get('pin',''),USER=LS.get('user',''),PERFIL=LS.get('perfil','todos'),CFGR=LS.get('cfg',null),HIST=LS.get('hist',[]),FILA=LS.get('fila',[]);
-let TIPO='Retorno',LINHA='Fibra',PROD='',FOTOS=[],EDIT=null,ABA='lan';
+let TIPO='Retorno',LINHA='Fibra',PROD='',FOTOS=[],EDIT=null,ABA=MODO==='gestao'?'pai':'lan';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():'x'+Date.now().toString(36)+Math.random().toString(36).slice(2));
@@ -305,6 +307,7 @@ function tecla(k){if(k==='⌫')pinDig=pinDig.slice(0,-1);else if(k&&pinDig.lengt
 async function entrar(p){$('lerr').textContent='Conferindo…';
   try{const r=await apiGet({acao:'config',pin:p});
     if(!r.ok){$('lerr').textContent='PIN inválido';pinDig='';tecla('');return;}
+    if(MODO==='gestao'&&!['todos','gestao'].includes(String(r.perfil||'todos').toLowerCase())){$('lerr').textContent='Acesso só da gestão. Use o app de lançamento.';pinDig='';tecla('');return;}
     PIN=p;USER=r.usuario;PERFIL=r.perfil||'todos';LS.set('pin',p);LS.set('user',USER);LS.set('perfil',PERFIL);
     if(r.config&&r.config.retornos){CFGR=r.config.retornos;LS.set('cfg',CFGR);}
     iniciar();
@@ -397,14 +400,14 @@ function enviarRetorno(){
   if(d>TODAY)return toast('Data no futuro — confira','er');
   if(!FOTOS.length&&!/^Sem defeito/.test(def)&&!EDIT&&!confirm('Peça com defeito sem foto. Enviar assim mesmo?'))return;
   const cod=EDIT?EDIT.cod:'RT-'+d.slice(2).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,5).toUpperCase();
-  const g=GESTOR()||EDIT;
+  const g=MODO==='gestao';
   const dados={cod,tipo:TIPO,data:d,nf:$('fNf').value.trim(),motorista:$('fMot').value.trim(),placa:$('fPlaca').value.trim().toUpperCase(),cliente:$('fCli').value.trim(),regiao:$('fReg').value.trim(),
     linha:LINHA,produto:prod,qtd:Math.max(1,parseInt($('fQtd').value)||1),produtoTroca:TIPO==='Troca'?$('fProdT').value.trim():'',motivo:mot,defeito:def,obs:$('fObs').value.trim(),
     origem:g?$('fOrig').value:(MOT_ORIG[mot]||''),destino:g?$('fDest').value:(EDIT?.destino||'Aguardando análise'),custo:g?(parseFloat($('fCusto').value)||0):(EDIT?.custo||0),status:g?$('fStatus').value:(EDIT?.status||'Aberto'),
     lancado_por:EDIT?.lancado_por||USER};
   const itens=[{id:uid(),tipo:'retorno',data:d,dados}];
   FOTOS.forEach((f,i)=>itens.push({id:uid(),tipo:'foto_ret',data:d,dados:{cod,nome:`retorno_${cod}_${i+1}.jpg`,kb:Math.round(f.b64.length*0.75/1024)},b64:f.b64}));
-  const ed=!!EDIT;enviar(itens,ed?'Alteração salva ✓':`${cod} enviado ✓`);limparForm();if(ed&&GESTOR())irAba('reg');
+  const ed=!!EDIT;enviar(itens,ed?'Alteração salva ✓':`${cod} enviado ✓`);limparForm();if(ed&&MODO==='gestao')irAba('reg');
 }
 
 // ── Meus lançamentos ──
@@ -538,7 +541,13 @@ function irAba(t){ABA=t;document.querySelectorAll('#nav button').forEach(b=>b.cl
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)irAba(b.dataset.t)};
 function renderTudo(){const h=iso(new Date());if(h!==TODAY){TODAY=h}recalc();listas();
   if(ABA==='his')renderHist();else if(ABA==='pai')renderPainel();else if(ABA==='reg')renderRegs();else if(ABA==='pla')renderPlano();else if(ABA==='rel')renderRel();else if(ABA==='cad')renderCfg()}
-function aplicaPerfil(){const g=GESTOR();document.querySelectorAll('.g').forEach(el=>el.style.display=g?'':'none');$('perfilTxt').textContent=g?'gestão':'expedição';if(!g&&!['lan','his'].includes(ABA))irAba('lan')}
+function aplicaPerfil(){const g=GESTOR(),ges=MODO==='gestao';
+  if(ges&&!g){LS.set('pin','');location.reload();return}
+  document.querySelectorAll('.g').forEach(el=>el.style.display=ges?'':'none');
+  document.querySelectorAll('#nav [data-t=lan],#nav [data-t=his]').forEach(el=>el.style.display=ges?'none':'');
+  $('perfilTxt').textContent=ges?'painel de gestão':'lançamento · '+(g?'gestão':'expedição');
+  const l=$('lnkOutro');if(ges){l.href='retornos.html';l.textContent='📱 Lançar';l.style.display=''}else if(g){l.href='retornos_gestao.html';l.textContent='📊 Gestão';l.style.display=''}else l.style.display='none';
+  if(ges&&['lan','his'].includes(ABA)&&!EDIT)irAba('pai');if(!ges&&!['lan','his'].includes(ABA))irAba('lan')}
 function iniciar(){$('login').style.display='none';$('uname').textContent=USER;aplicaPerfil();atualizaSync();limparForm();renderTudo();carregar(true,true);descarregar();
   apiGet({acao:'config',pin:PIN}).then(r=>{if(r.ok){if(r.perfil&&r.perfil!==PERFIL){PERFIL=r.perfil;LS.set('perfil',PERFIL);aplicaPerfil()}if(r.config&&r.config.retornos){CFGR=r.config.retornos;LS.set('cfg',CFGR);renderTudo()}}}).catch(()=>{});}
 $('logoH').src=document.querySelector('#login .logo').src;
