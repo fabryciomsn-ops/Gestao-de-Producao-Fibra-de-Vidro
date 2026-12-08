@@ -127,6 +127,7 @@ table.t select{padding:4px 6px;min-height:34px;font-size:13px;width:auto}
   <div class="dots" id="dots"><span></span><span></span><span></span><span></span></div>
   <div class="pad" id="pad"></div>
   <div id="lerr"></div>
+  <button class="bs" onclick="fechaLogin()" style="margin-top:8px">voltar sem alterar</button>
 </div>
 
 <header>
@@ -276,7 +277,7 @@ const DEF={
 };
 const MOT_ORIG={'Avaria no transporte':'Transporte / carregamento','Defeito de fabricação':'Fabricação','Erro de carregamento / expedição':'Expedição','Produto divergente do pedido':'Expedição','Erro comercial (modelo/medida)':'Comercial / pedido','Cliente recusou / desistiu':'Cliente','Cliente ausente / endereço não localizado':'Cliente','Pendência financeira':'Financeiro','Atraso na entrega':'Transporte / carregamento','Sobra de carga / não coube':'Expedição','Garantia / reclamação pós-uso':'Fabricação'};
 const SEM_DEF=/recusou|ausente|Pendência|Atraso|Sobra/;
-const LS={get:(k,d)=>{try{const v=localStorage.getItem('rt_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set:(k,v)=>{try{localStorage.setItem('rt_'+k,JSON.stringify(v));}catch(e){toast('Memória do celular cheia — envie a fila com sinal','er');}}};
+const LSP='rtg_';const LS={get:(k,d)=>{try{const v=localStorage.getItem(LSP+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set:(k,v)=>{try{localStorage.setItem(LSP+k,JSON.stringify(v));}catch(e){toast('Memória do celular cheia — envie a fila com sinal','er');}}};
 let PIN=LS.get('pin',''),USER=LS.get('user',''),PERFIL=LS.get('perfil','todos'),CFGR=LS.get('cfg',null),HIST=LS.get('hist',[]),FILA=LS.get('fila',[]);
 let TIPO='Retorno',LINHA='Fibra',PROD='',FOTOS=[],EDIT=null,ABA=MODO==='gestao'?'pai':'lan';
 const $=id=>document.getElementById(id);
@@ -307,12 +308,12 @@ function tecla(k){if(k==='⌫')pinDig=pinDig.slice(0,-1);else if(k&&pinDig.lengt
 async function entrar(p){$('lerr').textContent='Conferindo…';
   try{const r=await apiGet({acao:'config',pin:p});
     if(!r.ok){$('lerr').textContent='PIN inválido';pinDig='';tecla('');return;}
-    if(MODO==='gestao'&&!['todos','gestao'].includes(String(r.perfil||'todos').toLowerCase())){$('lerr').textContent='Acesso só da gestão. Use o app de lançamento.';pinDig='';tecla('');return;}
+    if(!['todos','gestao'].includes(String(r.perfil||'todos').toLowerCase())){$('lerr').textContent='Esse PIN não é da gestão.';pinDig='';tecla('');return;}
     PIN=p;USER=r.usuario;PERFIL=r.perfil||'todos';LS.set('pin',p);LS.set('user',USER);LS.set('perfil',PERFIL);
     if(r.config&&r.config.retornos){CFGR=r.config.retornos;LS.set('cfg',CFGR);}
-    iniciar();
+    $('login').style.display='none';$('uname').textContent=USER;pinDig='';tecla('');const f=PEND;PEND=null;if(f)f();
   }catch(e){$('lerr').textContent='Sem conexão. Tente de novo com sinal.';pinDig='';tecla('');}}
-function sair(){if(FILA.length&&!confirm('Há lançamentos ainda não enviados. Sair mesmo assim?'))return;LS.set('pin','');location.reload();}
+function sair(){if(!PIN){precisaPin(null);return}if(FILA.length&&!confirm('Há lançamentos ainda não enviados. Sair mesmo assim?'))return;LS.set('pin','');location.reload();}
 
 // ── Dados: histórico do servidor + fila local ──
 function vivos(tipo){ // último lançamento válido de cada código (edição substitui)
@@ -324,7 +325,10 @@ const toRec=x=>({...x.dados,_id:x.id,_usr:x.usuario,_em:x.criado_em,_fila:x._fil
 let RECS=[],ACTS=[],FOTOSRV={};
 function recalc(){RECS=vivos('retorno').map(toRec);ACTS=vivos('acao_ret').map(toRec);
   FOTOSRV={};[...HIST,...FILA].filter(x=>x.tipo==='foto_ret'&&x.status!=='cancelado').forEach(x=>{const c=x.dados&&x.dados.cod;if(c)(FOTOSRV[c]=FOTOSRV[c]||[]).push(x)});}
-async function enviar(itens,msgOk){itens.forEach(it=>{it.criado_em=new Date().toISOString();it.usuario=USER;it.status='ativo';});
+let PEND=null;
+function precisaPin(fn){PEND=fn;$('lerr').textContent='Digite seu PIN da gestão para salvar a alteração';$('login').style.display='flex'}
+function fechaLogin(){PEND=null;$('login').style.display='none';pinDig='';tecla('');renderTudo()}
+async function enviar(itens,msgOk){if(!PIN){precisaPin(()=>enviar(itens,msgOk));return}itens.forEach(it=>{it.criado_em=new Date().toISOString();it.usuario=USER;it.status='ativo';});
   FILA.push(...itens);LS.set('fila',FILA);atualizaSync();renderTudo();await descarregar(msgOk);}
 let _env=false;
 async function descarregar(msgOk){if(_env||!FILA.length)return;_env=true;
@@ -347,12 +351,12 @@ function atualizaSync(){const s=$('sync');
   else{s.className='sync ok';s.textContent='✓ em dia';}}
 addEventListener('online',()=>{atualizaSync();descarregar();});addEventListener('offline',atualizaSync);
 async function carregar(forcar,sil){
-  try{const r=await apiGet({acao:'listar',pin:PIN,dias:GESTOR()?800:30,tipos:'retorno,acao_ret,foto_ret'});
+  try{const r=await apiGet({acao:'painel_ret',dias:800});if(r.ok&&r.config&&r.config.retornos){CFGR=r.config.retornos;LS.set('cfg',CFGR)}
     if(r.ok){HIST=r.itens;LS.set('hist',HIST);$('his-atual').textContent='atualizado '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
-    else if(r.erro==='PIN inválido'){LS.set('pin','');location.reload();}
+    
   }catch(e){if(!sil)toast('Sem sinal: mostrando o que está salvo no celular');}
   renderTudo();}
-async function cancelarItem(id){
+async function cancelarItem(id){if(!PIN){precisaPin(()=>cancelarItem(id));return false}
   if(FILA.some(f=>f.id===id)){FILA=FILA.filter(f=>f.id!==id);LS.set('fila',FILA);atualizaSync();renderTudo();return true;}
   try{const r=await apiPost({acao:'cancelar',pin:PIN,id});if(r.ok){HIST=HIST.filter(h=>h.id!==id);LS.set('hist',HIST);renderTudo();return true}toast(r.erro,'er');}
   catch(e){toast('Sem sinal para apagar agora','er');}return false}
@@ -489,7 +493,7 @@ $('rTab').addEventListener('click',e=>{const t=e.target;if(t.id==='bMais'){RLIM+
 $('rTab').addEventListener('change',e=>{const c=e.target.dataset.st;if(!c)return;const r=RECS.find(x=>x.cod===c);if(!r)return;const d={...r};Object.keys(d).filter(k=>k[0]==='_').forEach(k=>delete d[k]);d.status=e.target.value;enviar([{id:uid(),tipo:'retorno',data:r.data,dados:d}],'Status atualizado ✓')});
 let sT;$('rBusca').oninput=()=>{clearTimeout(sT);sT=setTimeout(()=>{RLIM=60;renderRegs()},200)};$('rSt').onchange=renderRegs;
 async function verFotos(cod){const l=(FOTOSRV[cod]||[]).filter(x=>x.dados&&x.dados.fileId);$('mFtit').textContent=cod;$('mFbody').innerHTML='<div class="muted">Carregando…</div>';$('mF').classList.add('on');
-  const out=[];for(const x of l){try{const r=await apiGet({acao:'foto_ret_b64',pin:PIN,fileId:x.dados.fileId});if(r.ok)out.push(`<img src="data:image/jpeg;base64,${r.b64}" style="width:100%;border-radius:10px" alt="${esc(r.nome)}">`)}catch(e){}}
+  const out=[];for(const x of l){try{const r=await apiGet({acao:'foto_ret_b64',fileId:x.dados.fileId});if(r.ok)out.push(`<img src="data:image/jpeg;base64,${r.b64}" style="width:100%;border-radius:10px" alt="${esc(r.nome)}">`)}catch(e){}}
   $('mFbody').innerHTML=out.join('')||'<div class="muted">Não consegui carregar as fotos (sem sinal?).</div>'}
 
 // ── Plano de ação ──
@@ -533,7 +537,7 @@ function baixarCsv(){const{i,f}=range(),a=filt(i,f).sort((x,y)=>x.data.localeCom
 // ── Cadastros ──
 const CF=[['motivos','Motivos de retorno / troca'],['defeitos','Problemas da peça'],['origens','Origem / responsável'],['destinos','Destino da peça'],['motoristas','Motoristas'],['placas','Placas dos caminhões'],['clientes','Clientes'],['regioes','Cidades']];
 function renderCfg(){const c=C();$('cfgGrid').innerHTML=c.linhas.map(l=>`<div class="card"><div class="ct">Produtos · ${esc(l)}</div><textarea data-p="${esc(l)}">${esc((c.produtos[l]||[]).join('\n'))}</textarea></div>`).join('')+CF.map(([k,t])=>`<div class="card"><div class="ct">${t}</div><textarea data-k="${k}">${esc((c[k]||[]).join('\n'))}</textarea></div>`).join('')}
-async function salvarCfg(padrao){let c;if(padrao)c=JSON.parse(JSON.stringify(DEF));else{c={...C()};const ln=t=>[...new Set(t.value.split('\n').map(s=>s.trim()).filter(Boolean))];document.querySelectorAll('#cfgGrid [data-k]').forEach(t=>c[t.dataset.k]=ln(t));c.produtos={};document.querySelectorAll('#cfgGrid [data-p]').forEach(t=>c.produtos[t.dataset.p]=ln(t));}
+async function salvarCfg(padrao){if(!PIN){precisaPin(()=>salvarCfg(padrao));return}let c;if(padrao)c=JSON.parse(JSON.stringify(DEF));else{c={...C()};const ln=t=>[...new Set(t.value.split('\n').map(s=>s.trim()).filter(Boolean))];document.querySelectorAll('#cfgGrid [data-k]').forEach(t=>c[t.dataset.k]=ln(t));c.produtos={};document.querySelectorAll('#cfgGrid [data-p]').forEach(t=>c.produtos[t.dataset.p]=ln(t));}
   try{const r=await apiPost({acao:'config_ret',pin:PIN,dados:c});if(!r.ok)return toast(r.erro||'Erro ao salvar','er');CFGR=c;LS.set('cfg',CFGR);toast('Cadastros salvos ✓','ok');renderTudo()}catch(e){toast('Sem sinal — tente de novo','er')}}
 
 // ── Navegação ──
@@ -542,17 +546,18 @@ $('nav').onclick=e=>{const b=e.target.closest('button');if(b)irAba(b.dataset.t)}
 function renderTudo(){const h=iso(new Date());if(h!==TODAY){TODAY=h}recalc();listas();
   if(ABA==='his')renderHist();else if(ABA==='pai')renderPainel();else if(ABA==='reg')renderRegs();else if(ABA==='pla')renderPlano();else if(ABA==='rel')renderRel();else if(ABA==='cad')renderCfg()}
 function aplicaPerfil(){const g=GESTOR(),ges=MODO==='gestao';
-  if(ges&&!g){LS.set('pin','');location.reload();return}
   document.querySelectorAll('.g').forEach(el=>el.style.display=ges?'':'none');
   document.querySelectorAll('#nav [data-t=lan],#nav [data-t=his]').forEach(el=>el.style.display=ges?'none':'');
-  $('perfilTxt').textContent=ges?'painel de gestão':'lançamento · '+(g?'gestão':'expedição');
+  $('perfilTxt').textContent=ges?(PIN?'painel de gestão':'painel · só leitura'):'lançamento · '+(g?'gestão':'expedição');
   const l=$('lnkOutro');if(ges){l.href='retornos.html';l.textContent='📱 Lançar';l.style.display=''}else if(g){l.href='retornos_gestao.html';l.textContent='📊 Gestão';l.style.display=''}else l.style.display='none';
   if(ges&&['lan','his'].includes(ABA)&&!EDIT)irAba('pai');if(!ges&&!['lan','his'].includes(ABA))irAba('lan')}
-function iniciar(){$('login').style.display='none';$('uname').textContent=USER;aplicaPerfil();atualizaSync();limparForm();renderTudo();carregar(true,true);descarregar();
+function iniciar(){$('login').style.display='none';$('uname').textContent=USER||'sem PIN';aplicaPerfil();atualizaSync();limparForm();renderTudo();carregar(true,true);descarregar();
   apiGet({acao:'config',pin:PIN}).then(r=>{if(r.ok){if(r.perfil&&r.perfil!==PERFIL){PERFIL=r.perfil;LS.set('perfil',PERFIL);aplicaPerfil()}if(r.config&&r.config.retornos){CFGR=r.config.retornos;LS.set('cfg',CFGR);renderTudo()}}}).catch(()=>{});}
 $('logoH').src=document.querySelector('#login .logo').src;
 montaPad();
-if(PIN)iniciar();
+if(!PIN){PERFIL='todos'}
+iniciar();
+if(!PIN)document.querySelector('.who button').textContent='entrar';
 </script>
 </body>
 </html>
