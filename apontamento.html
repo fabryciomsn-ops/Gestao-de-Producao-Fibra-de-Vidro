@@ -160,6 +160,7 @@ nav button.on{color:var(--acc)}
 <main>
 <!-- ═══ PRODUÇÃO ═══ -->
 <section class="tab on" id="t-prod">
+  <div id="prod-hoje"></div>
   <div class="card" id="prod-aviso" style="display:none"></div>
   <div class="card">
     <div class="ct">Produção por operador <small>toque para abrir</small></div>
@@ -225,6 +226,7 @@ nav button.on{color:var(--acc)}
 
 <!-- ═══ PARADAS ═══ -->
 <section class="tab" id="t-par">
+  <div id="pa-hoje"></div>
   <div class="card">
     <div class="ct">Nova parada <small>10 min ou mais</small></div>
     <div class="lbl">Quem parou</div><div class="chips" id="pa-op"></div>
@@ -402,8 +404,8 @@ function checaData(tipo){
   const h=iso(new Date()),d=new Date(DATA+'T12:00'),dd=Math.round((new Date(h+'T12:00')-d)/864e5),out=[];
   if(DATA>h)out.push(E('Data no futuro ('+fdata(DATA)+')'));
   if(dd>7)out.push(A(`Lançando para <b>${fdata(DATA)}</b>, ${dd} dias atrás`,'Confirme se a data está certa (seta ‹ › no topo).'));
-  if(tipo==='compressor'&&dd===0)out.push(E(`Horímetro com a data de <b>HOJE</b> (${DS[d.getDay()]} ${fdata(DATA)})`,'O horímetro é sempre do dia de trabalho anterior. Volte um dia na seta ‹ do topo.'));
-  if(tipo==='producao'&&dd===0&&new Date().getHours()<15)out.push(A(`Produção de <b>HOJE</b> (${DS[d.getDay()]} ${fdata(DATA)}) — o dia ainda não terminou`,'Se for a produção de ontem, volte um dia na seta ‹ do topo.'));
+  const NOME_HOJE={compressor:'Horímetro',producao:'Produção',nc:'NC',parada:'Parada'};
+  if(NOME_HOJE[tipo]&&dd===0)out.push(E(`${NOME_HOJE[tipo]} com a data de <b>HOJE</b> (${DS[d.getDay()]} ${fdata(DATA)})`,'O lançamento é sempre do dia de trabalho anterior. Volte um dia na seta ‹ do topo.'));
   if((tipo==='producao'||tipo==='parada')&&(d.getDay()===0||d.getDay()===6))out.push(A(`${fdata(DATA)} é ${DS[d.getDay()]==='sáb'?'sábado':'domingo'}`,'Só lance se houve produção extra nesse dia.'));
   return out;
 }
@@ -539,6 +541,7 @@ function carregaProd(){
   $('b-prod').textContent=u?'Reenviar produção (substituir)':'Enviar produção do dia';
 }
 function renderOps(){
+  $('prod-hoje').innerHTML=avisoHoje('A produção');
   const abertos=new Set([...document.querySelectorAll('.op.open')].map(e=>e.dataset.op));
   $('ops').innerHTML=Object.keys(PROD).map(o=>{
     const d=PROD[o],kg=opKg(o),un=MODELOS.reduce((a,m)=>a+num(d.cx[m])+num(d.tp[m]),0),rs=num(d.reb)+num(d.piso);
@@ -647,6 +650,7 @@ function renderFotos(){
 }
 // ── PARADAS ──
 function renderPar(){
+  $('pa-hoje').innerHTML=avisoHoje('A parada');
   const ops=['TODOS',...(CFG.operadores||[])];
   $('pa-op').innerHTML=ops.map(o=>`<button class="chip ${paOp===o?'on':''}" onclick="paOp='${o}';renderPar()">${o==='TODOS'?'Setor todo':o}</button>`).join('');
   if($('pa-mot').options.length!==(CFG.motivos||[]).length)$('pa-mot').innerHTML=(CFG.motivos||[]).map(m=>`<option value="${m.m}">${m.m}${m.tipo==='Planejada'?' (planejada)':''}</option>`).join('');
@@ -713,9 +717,10 @@ function checaHor(c,v){
   if(!r)return u?`<div class="hint">último: ${fmt(u.horimetro)} h em ${fdata(u.data)}</div>`:'';
   return `<div class="hint ${r.n==='e'?'e':r.n==='a'?'w':'o'}">${r.n==='e'?'⛔ ':r.n==='a'?'⚠ ':''}${r.c}</div>`;
 }
+function avisoHoje(oq){return DATA===iso(new Date())?`<div class="hint e" style="font-size:13px;margin:0 0 10px">⛔ Está no dia de <b>HOJE</b>. ${oq} é do dia de trabalho anterior: volte um dia na seta ‹ do topo.</div>`:'';}
 function renderComp(){
   const cs=CFG.compressores||[];
-  $('comp-hoje').innerHTML=DATA===iso(new Date())?'<div class="hint e" style="font-size:13px;margin:0 0 10px">⛔ Está no dia de <b>HOJE</b>. O horímetro é do dia de trabalho anterior: volte um dia na seta ‹ do topo.</div>':'';
+  $('comp-hoje').innerHTML=avisoHoje('O horímetro');
   $('comps').innerHTML=cs.map((c,i)=>{const d=COMP[c.nome];
     if(autoH(c))return `<div class="mq"><div class="mqh"><span class="nm">${c.nome}</span><span class="tag ok">automático</span></div><div class="hint">Sem acesso ao horímetro: o sistema soma ${autoH(c)} h por dia útil quando os outros forem enviados.</div></div>`;return `<div class="mq ${d.abre?'prob':''}">
     <div class="mqh"><span class="nm">${c.nome}</span>${d._lanc?tagSt(d._lanc):''}</div>
